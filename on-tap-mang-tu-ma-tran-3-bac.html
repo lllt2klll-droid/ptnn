@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>🧠 Ôn tập: Mạng từ & Ma trận giả lập 3 bậc – Mind map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#3b3a52; --paper:#fdf9f3;
+  --c1:#5b9df9; --bg1:#eef5ff;
+  --c2:#31c1a0; --bg2:#eafaf5;
+  --c3:#9b7ef0; --bg3:#f4f0ff;
+  --c4:#f79b5c; --bg4:#fff5ec;
+  --c5:#f77fb3; --bg5:#fff0f6;
+  --c6:#e6b93c; --bg6:#fffbe9;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{
+  font-family:'Quicksand','Segoe UI',system-ui,sans-serif;
+  color:var(--ink); overflow:hidden;
+  background:
+    radial-gradient(900px 500px at 12% 8%, #ffeef6 0%, transparent 60%),
+    radial-gradient(900px 550px at 88% 12%, #e9f3ff 0%, transparent 60%),
+    radial-gradient(1000px 600px at 50% 95%, #eefaf3 0%, transparent 60%),
+    var(--paper);
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+  background-image:radial-gradient(#e4dccb 1.2px, transparent 1.3px);
+  background-size:26px 26px;
+}
+#viewport{position:fixed; inset:0; overflow:hidden; cursor:grab; touch-action:none}
+#viewport.panning{cursor:grabbing}
+#viewport .node{-webkit-touch-callout:none}
+@media (pointer:coarse){
+  #viewport .nbody{-webkit-user-select:none; user-select:none}
+}
+#world{position:absolute; left:0; top:0; width:8000px; height:6000px; transform-origin:0 0}
+#links{position:absolute; left:0; top:0; width:8000px; height:6000px; overflow:visible; pointer-events:none}
+
+/* ============ NODES ============ */
+.node{
+  position:absolute; width:312px; background:var(--bg,#fff);
+  border:3px solid var(--c,#888); border-radius:20px;
+  box-shadow:0 10px 24px rgba(84,74,130,.14);
+  font-size:14px; color:var(--ink);
+}
+.node.wide{width:560px}
+.node.xwide{width:660px}
+.node.d1{width:340px}
+.node.d1.wide{width:600px}
+.nhead{
+  display:flex; align-items:center; gap:7px; padding:8px 9px;
+  background:var(--c,#888); color:#fff; border-radius:16px 16px 0 0;
+  cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none;
+}
+.node.d2 .nhead, .node.d3 .nhead{background:color-mix(in srgb, var(--c) 74%, #ffffff)}
+.node.d4 .nhead, .node.d5 .nhead{background:color-mix(in srgb, var(--c) 55%, #ffffff); color:#40395c}
+.nhead:active{cursor:grabbing}
+.ne{font-size:18px; line-height:1; filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
+.nt{flex:1; font-family:'Baloo 2','Quicksand',sans-serif; font-weight:700; font-size:15px; line-height:1.25; letter-spacing:.2px}
+.node.d3 .nt, .node.d4 .nt, .node.d5 .nt{font-size:14px}
+.ctrl{display:flex; gap:5px}
+.b{
+  width:24px; height:24px; border-radius:50%; border:2px solid rgba(255,255,255,.75);
+  background:rgba(255,255,255,.92); color:#4a4468; font-size:12px; line-height:1;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0;
+  transition:transform .12s, background .12s;
+}
+.b:hover{transform:scale(1.18); background:#fff}
+.b.on{background:#ffe27a; border-color:#fff}
+.nbody{padding:9px 12px 11px; line-height:1.55}
+.nbody p{margin:5px 0}
+.nbody ul{margin:6px 0; padding-left:19px}
+.nbody li{margin:4px 0}
+.nbody b{color:#2c2b45}
+.nbody i{color:#6a6390}
+.nbody .lead{font-weight:700; color:#4a4468}
+.kw{display:inline-block; background:#fff; border:1.5px dashed var(--c); border-radius:999px; padding:1px 9px; margin:2px 3px 2px 0; font-weight:700; font-size:12.5px}
+.doc{
+  display:block; margin-top:7px; padding:6px 9px; border-radius:10px;
+  background:#fff8dc; border:1.5px dashed #e0b73c; font-size:12.5px; color:#7a5b00;
+}
+.doc a{color:#b06f00; font-weight:700}
+.pill{display:inline-block; font-size:11.5px; font-weight:800; border-radius:999px; padding:2px 9px; margin:3px 4px 0 0; letter-spacing:.4px}
+.pill.th{background:#ffd93d; color:#7a5200}
+.pill.bang{background:#9fd8f5; color:#0b4f6c}
+.pill.ly{background:#c7b6fb; color:#3d2a7a}
+.pill.vd{background:#b8efd9; color:#0d6b52}
+.imgwrap{margin-top:8px; background:#fff; border:2px dashed #e7c9d8; border-radius:14px; padding:6px; text-align:center}
+.imgwrap img{max-width:100%; border-radius:9px; display:block}
+.imgwrap .cap{font-size:11.5px; color:#8a7fae; margin-top:4px; font-weight:600}
+.tbl{border-collapse:collapse; width:100%; font-size:12.6px; background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.06); margin-top:6px}
+.tbl th{background:var(--c,#888); color:#fff; padding:6px 7px; text-align:left; font-size:12px; font-weight:700}
+.tbl td{border-bottom:1px solid #f0edf7; padding:5px 7px; vertical-align:top; line-height:1.45}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:nth-child(even) td{background:#fbfaff}
+.tbl .k{font-weight:800; color:#4a4468; white-space:nowrap}
+.sumline{display:none; font-family:'Baloo 2',sans-serif; font-size:26px; font-weight:800; text-align:center; padding:16px 10px; letter-spacing:1px; color:color-mix(in srgb, var(--c) 62%, #33304f)}
+.node.is-sum .nbody{display:none}
+.node.is-sum .sumline{display:block}
+.node.hit{outline:5px solid #ff4f8b; outline-offset:3px; animation:pulse 1.1s infinite; z-index:5}
+@keyframes pulse{0%,100%{box-shadow:0 10px 24px rgba(84,74,130,.14), 0 0 0 0 rgba(255,79,139,.55)}50%{box-shadow:0 10px 24px rgba(84,74,130,.14), 0 0 0 12px rgba(255,79,139,0)}}
+.node.dim{opacity:.2; filter:grayscale(.65)}
+.node.carry{box-shadow:0 16px 34px rgba(84,74,130,.28)}
+.link{fill:none; stroke-width:3.4; stroke-linecap:round; opacity:.6}
+
+/* root */
+.node.root{width:400px; background:linear-gradient(180deg,#fff, #fff7fb); border:4px solid #ff8fb8; border-radius:26px}
+.node.root .nhead{background:linear-gradient(90deg,#ff8fb8,#9b7ef0,#5b9df9); border-radius:22px 22px 0 0; padding:12px 14px}
+.node.root .nt{font-size:20px}
+.node.root .nbody{font-size:14.5px}
+
+/* ============ TOOLBAR ============ */
+#bar{
+  position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:50;
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;
+  background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+  border:3px solid #ffd7e6; border-radius:22px; padding:8px 12px;
+  box-shadow:0 12px 30px rgba(120,90,140,.18); max-width:96vw;
+}
+#bar .logo{font-size:19px}
+#acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+#btnMenu{display:none}
+#q{
+  border:2.5px solid #ffb3cf; border-radius:999px; padding:7px 13px; width:230px;
+  font-family:inherit; font-size:14px; font-weight:600; outline:none; background:#fffafd; color:var(--ink);
+}
+#q:focus{border-color:#ff6fa5; box-shadow:0 0 0 4px rgba(255,111,165,.2)}
+#qcount{font-size:12.5px; font-weight:800; color:#d64d86; min-width:52px; text-align:center}
+.btn{
+  border:none; border-radius:999px; padding:8px 13px; font-family:inherit; font-weight:700;
+  font-size:13px; cursor:pointer; background:#f2eefe; color:#5a4aa8;
+  border:2px solid #ddd2fb; transition:transform .12s, filter .12s; white-space:nowrap;
+}
+.btn:hover{transform:translateY(-2px); filter:brightness(1.05)}
+.btn:active{transform:translateY(0)}
+.btn.g{background:#e9fbf4; color:#127a5e; border-color:#b9efdd}
+.btn.o{background:#fff3e8; color:#b25f16; border-color:#ffd9b3}
+.btn.p{background:#ffeef5; color:#c2417a; border-color:#ffd0e2}
+.btn.y{background:#fffbe3; color:#96740a; border-color:#f6e9a8}
+.btn.a{background:#eaf3ff; color:#2f68b8; border-color:#c9e0ff}
+.btn.on{background:#ffe27a; color:#7a5200; border-color:#ffd23f}
+#legend{
+  position:fixed; left:12px; bottom:12px; z-index:40; background:rgba(255,255,255,.94);
+  border:3px solid #e6ddf7; border-radius:18px; padding:9px 12px; font-size:12.5px; font-weight:700;
+  box-shadow:0 10px 26px rgba(120,90,140,.16); line-height:1.9;
+}
+#legend .t{font-family:'Baloo 2',sans-serif; font-size:13.5px; color:#7a5bb8; display:block; margin-bottom:2px}
+#hint{
+  position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:40;
+  background:rgba(60,54,90,.88); color:#fff; border-radius:999px; padding:8px 18px;
+  font-size:12.8px; font-weight:600; box-shadow:0 8px 22px rgba(0,0,0,.2); white-space:nowrap;
+}
+#hint b{color:#ffd93d}
+#zoomind{
+  position:fixed; right:12px; bottom:12px; z-index:40; background:rgba(255,255,255,.94);
+  border:3px solid #d9ecff; border-radius:16px; padding:7px 12px; font-size:13px; font-weight:800; color:#3f76c4;
+  box-shadow:0 8px 22px rgba(0,0,0,.12);
+}
+/* ============ ZOOM CONTROLS (touch) ============ */
+#zoomctl{
+  position:fixed; right:12px; bottom:56px; z-index:45; display:none;
+  flex-direction:column; gap:8px;
+}
+.zb{
+  width:44px; height:44px; border-radius:50%; padding:0;
+  border:3px solid #d9ecff; background:rgba(255,255,255,.95);
+  font-family:inherit; font-size:20px; font-weight:800; color:#3f76c4;
+  line-height:1; cursor:pointer; box-shadow:0 6px 16px rgba(0,0,0,.14);
+}
+.zb:active{transform:scale(.93)}
+
+/* ============ READER (tap a block on touch) ============ */
+#reader{
+  position:fixed; inset:0; z-index:120; background:var(--paper);
+  display:none; flex-direction:column; --c:#8b7ae0; --bg:#f4f0ff;
+}
+#reader.on{display:flex}
+.rhead{
+  display:flex; align-items:center; gap:9px; color:#fff;
+  padding:12px 12px calc(12px); padding-top:calc(12px + env(safe-area-inset-top));
+  background:linear-gradient(90deg,#ff8fb8,#9b7ef0,#5b9df9);
+  box-shadow:0 6px 18px rgba(120,90,140,.28);
+}
+.rhead .remo{font-size:21px; line-height:1}
+.rtit{flex:1; font-family:'Baloo 2','Quicksand',sans-serif; font-weight:700; font-size:16px; line-height:1.3}
+#rClose{
+  width:36px; height:36px; flex:0 0 36px; padding:0; border-radius:50%;
+  border:2px solid rgba(255,255,255,.85); background:rgba(255,255,255,.95);
+  color:#5a4aa8; font-family:inherit; font-size:17px; font-weight:800; cursor:pointer;
+}
+.rbody{
+  flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  padding:16px 14px calc(30px + env(safe-area-inset-bottom));
+  font-size:15.5px; line-height:1.65;
+}
+.rbody p{margin:9px 0}
+.rbody ul{margin:8px 0; padding-left:21px}
+.rbody li{margin:7px 0}
+.rbody .kw{font-size:13.5px; padding:3px 11px}
+.rbody .doc{font-size:14px; padding:9px 11px}
+.rbody .pill{font-size:12.5px; padding:3px 11px}
+.rbody .tbl{font-size:14px; margin-top:8px}
+.rbody .tscroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin-top:8px}
+.rbody .tscroll .tbl{margin-top:0}
+.rbody .imgwrap{margin-top:10px}
+
+@media (max-width:900px){ #q{width:140px} #legend{display:none} .btn{padding:7px 9px; font-size:12px} }
+@media (max-width:900px){ #zoomctl{display:flex} }
+
+/* ============ PHONE ============ */
+@media (max-width:700px){
+  #bar{
+    top:calc(6px + env(safe-area-inset-top)); left:6px; transform:none;
+    width:calc(100vw - 12px); max-width:none; flex-wrap:wrap;
+    gap:6px; padding:6px 8px; border-width:2px; border-radius:16px;
+  }
+  #bar .logo{font-size:16px}
+  #q{flex:1 1 auto; width:auto; min-width:90px; padding:6px 11px; font-size:14px; border-width:2px}
+  #qcount{min-width:36px; font-size:11.5px}
+  #btnMenu{display:block; padding:7px 12px}
+  #acts{
+    display:none; width:100%; justify-content:center; gap:6px;
+    padding-top:7px; margin-top:1px; border-top:2px dashed #ffd7e6;
+  }
+  #bar.open #acts{display:flex}
+  .btn{padding:8px 11px; font-size:12.5px}
+  #hint{
+    left:8px; transform:none; width:calc(100vw - 120px); max-width:none;
+    white-space:normal; text-align:left; font-size:11.5px; line-height:1.45;
+    padding:7px 12px; bottom:calc(10px + env(safe-area-inset-bottom));
+  }
+  #zoomctl{right:8px; bottom:calc(56px + env(safe-area-inset-bottom))}
+  #zoomind{right:8px; bottom:calc(10px + env(safe-area-inset-bottom)); padding:5px 9px; font-size:12px}
+  .b{width:28px; height:28px; font-size:13px}
+  .nhead{padding:8px; gap:6px}
+  .nt{font-size:14.5px}
+  .nbody{padding:9px 11px 11px}
+  #legend{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="viewport"><div id="world">
+  <svg id="links"></svg>
+</div></div>
+
+<div id="bar">
+  <span class="logo">🧠</span>
+  <input id="q" type="search" placeholder="🔍 Tìm… (phím /)" autocomplete="off">
+  <span id="qcount"></span>
+  <button class="btn a" id="btnMenu" title="Công cụ" aria-label="Mở công cụ">☰</button>
+  <div id="acts">
+    <button class="btn a" id="btnOpen">📂 Mở tất cả</button>
+    <button class="btn a" id="btnClose">📁 Đóng tất cả</button>
+    <button class="btn y" id="btnSum">🎯 Tóm tắt 1 từ</button>
+    <button class="btn g" id="btnFit">🔭 Vừa màn hình</button>
+    <button class="btn o" id="btnReset">↺ Đặt lại vị trí</button>
+    <a class="btn p" id="btnDoc" href="#" title="Mở tài liệu gốc khi thắc mắc">📖 Tài liệu gốc</a>
+  </div>
+</div>
+
+<div id="legend">
+  <span class="t">🏷️ Chú thích</span>
+  🟡 <b>THỰC HÀNH</b> – tự làm<br>
+  🔵 <b>BẢNG</b> – học thuộc bảng<br>
+  🔴 <b>THẮC MẮC</b> – mở tài liệu xem<br>
+  🟣 <b>LÝ THUYẾT</b> – thuyết minh
+</div>
+
+<div id="hint">Kéo <b>nền</b> để di chuyển • Cuộn chuột để <b>zoom</b> • Kéo <b>thanh màu</b> để dời khối • Nhấn <b>🔎</b> để tóm tắt còn <b>1 từ</b> • Nhấn <b>/</b> để tìm kiếm • Nhấn <b>+</b> để mở nhánh</div>
+<div id="zoomctl">
+  <button class="zb" id="btnZin" title="Phóng to" aria-label="Phóng to">＋</button>
+  <button class="zb" id="btnZout" title="Thu nhỏ" aria-label="Thu nhỏ">－</button>
+</div>
+<div id="zoomind">100%</div>
+
+<div id="reader" role="dialog" aria-modal="true">
+  <div class="rhead">
+    <span class="remo">📌</span>
+    <span class="rtit"></span>
+    <button id="rClose" aria-label="Đóng">✕</button>
+  </div>
+  <div class="rbody"></div>
+</div>
+
+<script id="data">
+const SVG_MANGTEN = `<div class="imgwrap"><svg viewBox="0 0 330 195" width="100%">
+<g fill="none" stroke-width="3.2" opacity=".65">
+<path d="M165,97 C120,70 95,60 62,50" stroke="#9b7ef0"/>
+<path d="M165,97 C215,70 240,60 272,50" stroke="#5b9df9"/>
+<path d="M165,97 C118,110 90,125 55,140" stroke="#31c1a0"/>
+<path d="M165,97 C215,112 245,128 278,142" stroke="#f77fb3"/>
+<path d="M165,97 C162,70 162,50 163,30" stroke="#e6b93c"/>
+<path d="M165,97 C163,125 163,145 164,167" stroke="#f79b5c"/>
+</g>
+<g font-family="Quicksand,sans-serif" font-weight="700" font-size="10.5" text-anchor="middle">
+<circle cx="165" cy="97" r="36" fill="#fff" stroke="#ff8fb8" stroke-width="4"/>
+<text x="165" y="94" font-size="13" fill="#e0508f">MẠNG</text><text x="165" y="109" font-size="13" fill="#e0508f">TỪ</text>
+<circle cx="165" cy="97" r="36" fill="none" stroke="#ff8fb8" stroke-width="4"/>
+<circle cx="58" cy="46" r="26" fill="#f4f0ff" stroke="#9b7ef0" stroke-width="3"/>
+<text x="58" y="50" fill="#5b4a9e">đồng nghĩa</text>
+<circle cx="275" cy="46" r="26" fill="#eef5ff" stroke="#5b9df9" stroke-width="3"/>
+<text x="275" y="50" fill="#2f68b8">trái nghĩa</text>
+<circle cx="50" cy="145" r="27" fill="#eafaf5" stroke="#31c1a0" stroke-width="3"/>
+<text x="50" y="149" fill="#0d6b52">bao–thuộc</text>
+<circle cx="282" cy="147" r="27" fill="#fff0f6" stroke="#f77fb3" stroke-width="3"/>
+<text x="282" y="145" fill="#c2417a">bộ phận</text><text x="282" y="157" fill="#c2417a">toàn thể</text>
+<circle cx="163" cy="24" r="22" fill="#fffbe9" stroke="#e6b93c" stroke-width="3"/>
+<text x="163" y="28" fill="#96740a">liên tưởng</text>
+<circle cx="164" cy="172" r="24" fill="#fff5ec" stroke="#f79b5c" stroke-width="3"/>
+<text x="164" y="176" fill="#b25f16">nhân quả</text>
+</g>
+<g fill="#ffd93d"><circle cx="150" cy="86" r="3.4"/><circle cx="180" cy="86" r="3.4"/></g>
+<path d="M155,106 q10,8 20,0" stroke="#e0508f" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg><div class="cap">🖼️ Mô phỏng: mạng từ = các từ nối với nhau bằng nhiều kiểu quan hệ</div></div>`;
+
+const SVG_PYRAMID = `<div class="imgwrap"><svg viewBox="0 0 330 175" width="100%">
+<g font-family="Quicksand,sans-serif" font-weight="800" text-anchor="middle">
+<path d="M165,14 L232,58 L98,58 Z" fill="#ffd0e2" stroke="#f77fb3" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="165" y="42" font-size="13" fill="#b0356b">BẬC 1 · BÀI</text>
+<path d="M92,64 L238,64 L266,113 L64,113 Z" fill="#d9f6ec" stroke="#31c1a0" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="165" y="93" font-size="13" fill="#0d6b52">BẬC 2 · CÂU</text>
+<path d="M58,119 L272,119 L298,166 L32,166 Z" fill="#e3edff" stroke="#5b9df9" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="165" y="149" font-size="13" fill="#2f68b8">BẬC 3 · TỪ</text>
+</g>
+<g font-family="Quicksand,sans-serif" font-size="10.5" font-weight="700" fill="#7a70a8" text-anchor="middle">
+<text x="165" y="174">1 bài ← nhiều câu ← rất nhiều từ</text></g>
+<g fill="#fff" opacity=".85"><circle cx="120" cy="143" r="3"/><circle cx="210" cy="143" r="3"/><circle cx="165" cy="80" r="3"/></g>
+</svg><div class="cap">🖼️ Mô phỏng 3 bậc: TỪ → CÂU → BÀI (từ là “gạch đá”, bài là “tòa nhà”)</div></div>`;
+
+const SVG_5BUOC = `<div class="imgwrap"><svg viewBox="0 0 330 150" width="100%">
+<path d="M35,75 C70,30 105,120 145,75 S220,30 255,75 S300,110 305,60" fill="none" stroke="#c9bdf0" stroke-width="4" stroke-dasharray="8 7" stroke-linecap="round"/>
+<g font-family="Baloo 2,Quicksand,sans-serif" font-weight="800" text-anchor="middle">
+<circle cx="35" cy="75" r="19" fill="#ffd0e2" stroke="#f77fb3" stroke-width="3.5"/><text x="35" y="81" font-size="15" fill="#b0356b">1</text>
+<circle cx="112" cy="92" r="19" fill="#ffe0c2" stroke="#f79b5c" stroke-width="3.5"/><text x="112" y="98" font-size="15" fill="#b25f16">2</text>
+<circle cx="185" cy="55" r="19" fill="#d9f6ec" stroke="#31c1a0" stroke-width="3.5"/><text x="185" y="61" font-size="15" fill="#0d6b52">3</text>
+<circle cx="255" cy="75" r="19" fill="#e3edff" stroke="#5b9df9" stroke-width="3.5"/><text x="255" y="81" font-size="15" fill="#2f68b8">4</text>
+<circle cx="305" cy="60" r="19" fill="#f4e9ff" stroke="#9b7ef0" stroke-width="3.5"/><text x="305" y="66" font-size="15" fill="#5b4a9e">5</text>
+</g>
+<g font-family="Quicksand,sans-serif" font-size="10.5" font-weight="700" fill="#6a6390" text-anchor="middle">
+<text x="35" y="115">Ra đề</text><text x="112" y="128">Lập ma trận</text><text x="185" y="26">Chọn kết quả</text>
+<text x="255" y="112">Câu cốt lõi</text><text x="305" y="30">Ghép bài</text></g>
+</svg><div class="cap">🖼️ Mô phỏng quy trình 5 bước viết văn qua ma trận 3 bậc</div></div>`;
+
+const SVG_8QUANHE = `<div class="imgwrap"><svg viewBox="0 0 340 262" width="100%">
+<g stroke="#c9bdf0" stroke-width="2.4" stroke-dasharray="5 5" fill="none">
+<path d="M170,88 L170,43"/><path d="M205,105 L246,70"/><path d="M214,130 L280,130"/>
+<path d="M205,155 L246,190"/><path d="M170,172 L170,217"/><path d="M135,155 L94,190"/>
+<path d="M126,130 L60,130"/><path d="M135,105 L94,70"/></g>
+<circle cx="170" cy="130" r="46" fill="#fff" stroke="#ff8fb8" stroke-width="4"/>
+<g font-family="Baloo 2,Quicksand,sans-serif" font-weight="800" text-anchor="middle" fill="#e0508f">
+<text x="170" y="126" font-size="15">8 QUAN</text><text x="170" y="145" font-size="15">HỆ</text></g>
+<g font-family="Quicksand,sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">
+<g><rect x="122" y="21" width="96" height="23" rx="11" fill="#fff0f6" stroke="#f77fb3" stroke-width="2.5"/><text x="170" y="36.5" fill="#c2417a">1 Tương đồng</text></g>
+<g><rect x="206" y="50" width="96" height="23" rx="11" fill="#eafaf5" stroke="#31c1a0" stroke-width="2.5"/><text x="254" y="65.5" fill="#0d6b52">2 Bao–thuộc</text></g>
+<g><rect x="240" y="119" width="96" height="23" rx="11" fill="#f4f0ff" stroke="#9b7ef0" stroke-width="2.5"/><text x="288" y="134.5" fill="#5b4a9e">3 Tổng–phân</text></g>
+<g><rect x="206" y="189" width="96" height="23" rx="11" fill="#fff5ec" stroke="#f79b5c" stroke-width="2.5"/><text x="254" y="204.5" fill="#b25f16">4 Cách thức</text></g>
+<g><rect x="122" y="220" width="96" height="23" rx="11" fill="#fffbe9" stroke="#e6b93c" stroke-width="2.5"/><text x="170" y="235.5" fill="#96740a">5 Thuộc tính</text></g>
+<g><rect x="38" y="189" width="96" height="23" rx="11" fill="#fff0f6" stroke="#f77fb3" stroke-width="2.5"/><text x="86" y="204.5" fill="#c2417a">6 Đối lập</text></g>
+<g><rect x="4" y="119" width="96" height="23" rx="11" fill="#fff5ec" stroke="#f79b5c" stroke-width="2.5"/><text x="52" y="134.5" fill="#b25f16">7 Nhân quả</text></g>
+<g><rect x="38" y="50" width="96" height="23" rx="11" fill="#f4f0ff" stroke="#9b7ef0" stroke-width="2.5"/><text x="86" y="65.5" fill="#5b4a9e">8 Suy ra</text></g>
+</g></svg><div class="cap">🖼️ Vòng 8 quan hệ – nhớ theo cặp đối xứng qua tâm</div></div>`;
+
+const TREE = {
+e:'🧠', t:'Ôn tập: Mạng từ &amp; Ma trận giả lập 3 bậc', s:'Ôn tập',
+b:`<p><b>Phần 1:</b> Lý thuyết <b>mạng từ</b> – 8 quan hệ (trích giáo trình).<br>
+<b>Phần 2:</b> Lập <b>ma trận giả lập 3 bậc</b> viết văn miêu tả (Thạch Sanh).</p>
+<p style="text-align:center;font-size:13px;color:#8a7fae">👉 Bấm <b>+</b> trên từng khối để mở nhánh con • Bấm <b>📂 Mở tất cả</b> để xem toàn bộ nội dung</p>
+<p style="text-align:center;font-size:13px;color:#8a7fae">📘 <i>Ôn tập - Mạng từ và ma trận giả lập 3 bậc.docx</i> · 📖 <i>AACHUYÊN ĐỀ PHÁT TRIỂN NN.2026.docx</i></p>`,
+c:[
+/* ================= PHẦN 1 ================= */
+{e:'📖', t:'PHẦN 1 · MẠNG TỪ: khái niệm &amp; quan hệ', s:'Lý thuyết', col:'c1', b:`<p>Trường nghĩa từ vựng được nghiên cứu trong hệ thống rộng hơn = <b>mạng từ</b>. Nội dung: <b>1.1 khái niệm</b> + <b>1.2 tám quan hệ</b>.</p><span class="pill ly">LÝ THUYẾT – thuyết minh</span>`,
+c:[
+  {e:'🌐', t:'1.1. Khái niệm mạng từ', s:'Khái niệm', col:'c1', b:`<p>Hai câu hỏi lớn: <b>mạng từ là gì?</b> và <b>trường từ vựng khác mạng từ ở đâu?</b></p>`, c:[
+    {e:'🕸️', t:'Mạng từ (lexical network) là gì?', s:'Liên kết', col:'c1', b:`<ul>
+      <li>Là <b>hệ thống rộng hơn</b> mà trường nghĩa từ vựng được nghiên cứu: các từ vựng <b>liên hệ, kết nối</b> với nhau.</li>
+      <li>Kiểu quan hệ: đồng nghĩa, trái nghĩa, bao–thuộc, bộ phận–toàn thể, liên tưởng văn hóa…</li>
+      <li>Các từ không chỉ chia sẻ chung phạm vi ý nghĩa mà còn tạo thành <b>mạng lưới đa chiều</b>.</li>
+      <li>Phản ánh cách con người <b>tổ chức tri thức, tư duy và diễn đạt</b> trải nghiệm sống.</li></ul>`+SVG_MANGTEN},
+    {e:'🧠', t:'Nguồn gốc &amp; tổ chức của mạng từ', s:'Nhận thức', col:'c1', b:`<ul>
+      <li>Nguồn gốc trường nghĩa = <b>sự phân định hiện thực của tư duy</b> (phân chia thực tại thành các khái niệm).</li>
+      <li>Mạng từ tổ chức theo <b>sắp xếp khái niệm theo nhóm</b> trong cấu trúc nhận thức.</li>
+      <li>Hình thành mạng từ = <b>hình ảnh các hình thức tư duy được ngôn ngữ hóa</b>.</li>
+      <li><b>Ranh giới không cố định</b>: thu hẹp/mở rộng tùy mức độ tri nhận và vốn từ của chủ thể nói năng.</li>
+      <li>Mỗi mạng gồm nhiều đơn vị với quan hệ nội tại đa dạng: tương đồng, bao–thuộc, bộ phận–toàn thể, nguyên nhân–kết quả, liên tưởng…</li></ul>`},
+    {e:'⚖️', t:'Trường từ vựng ↔ Mạng từ (bảng so sánh)', s:'So sánh', col:'c1', w:1, k:'bang', b:`
+      <table class="tbl"><tr><th style="width:22%">Tiêu chí</th><th>Trường từ vựng (cách hiểu cũ)</th><th>Mạng từ (cách tiếp cận hiện đại)</th></tr>
+      <tr><td class="k">Bản chất</td><td>Chỉ những <b>lớp, nhóm từ</b> chung một/số thuộc tính nghĩa nhất định</td><td>Vẫn thừa nhận cơ sở đó nhưng nhấn mạnh <b>quan hệ nội tại, đa chiều</b> giữa các đơn vị</td></tr>
+      <tr><td class="k">Thiên về</td><td>Xác lập <b>phạm vi và ranh giới</b> của tập hợp</td><td><b>Cấu trúc liên kết ngữ nghĩa</b> &amp; cơ chế vận hành bên trong tập hợp</td></tr>
+      <tr><td class="k">Cách nhìn</td><td>Phân loại – tĩnh</td><td>Liên kết – động, đa chiều</td></tr>
+      <tr><td class="k">Kết luận</td><td colspan="2">Hai góc nhìn khác nhau về <b>CÙNG một hiện tượng</b>: sự tổ chức từ vựng trong hệ thống ngôn ngữ. Mạng từ = <b>bước phát triển sâu sắc, toàn diện hơn</b>.</td></tr></table>
+      <p style="font-size:12.5px;color:#7a70a8">🔎 Ghi nhớ: <b>CŨ → phạm vi/ranh giới</b> · <b>MỚI → liên kết/vận hành</b></p>`},
+    {e:'🔧', t:'Ứng dụng của trường từ vựng – ngữ nghĩa', s:'Ứng dụng', col:'c1', b:`<ul>
+      <li><b>Mở rộng và hệ thống hóa</b> vốn từ.</li>
+      <li>Hình thành <b>năng lực liên kết chủ đề</b>.</li>
+      <li>Xây dựng văn bản có tính <b>logic và mạch lạc</b>.</li>
+      <li>Giảng dạy ngôn ngữ nói chung, <b>dạy học tiếng Việt ở phổ thông</b> nói riêng.</li></ul>`},
+    {e:'🎯', t:'Trường tương cận – loại trường “mạnh nhất”', s:'Trung tâm', col:'c1', b:`<ul>
+      <li><b>Hoạt động mạnh và linh hoạt nhất</b> vì gắn trực tiếp với <b>chủ đề giao tiếp</b>.</li>
+      <li>Cách nhận diện: xác định <b>nét nghĩa chung nhất làm trung tâm quy tụ</b> các từ.</li>
+      <li>Một trường có rất nhiều đơn vị, nhưng <b>kích thước tùy mục đích</b>: giảng dạy / phân tích / sáng tạo văn bản.</li></ul>`}
+  ]},
+  {e:'🧩', t:'1.2. Tám quan hệ cơ bản trong mạng từ', s:'8 quan hệ', col:'c1', b:`<p><b>Thuộc lòng 8 quan hệ:</b></p>
+    <span class="kw">1 Tương đồng</span><span class="kw">2 Bao–thuộc</span><span class="kw">3 Tổng–phân</span><span class="kw">4 Cách thức</span><span class="kw">5 Thuộc tính</span><span class="kw">6 Đối lập</span><span class="kw">7 Nhân quả</span><span class="kw">8 Suy ra</span>`+SVG_8QUANHE,
+  c:[
+    {e:'📝', t:'Bảng tổng hợp 8 quan hệ (học thuộc bảng này)', s:'Tổng hợp', col:'c6', w:1, k:'bang', b:`
+      <table class="tbl"><tr><th style="width:14%">Quan hệ</th><th style="width:24%">Liên hệ giữa</th><th style="width:17%">Lớp từ chính</th><th>Ví dụ mẫu</th></tr>
+      <tr><td class="k">1. Tương đồng</td><td>Từ giống / gần giống nhau, <b>thay thế</b> được</td><td>Mọi lớp (nhất là danh, tính từ)</td><td>quê hương – quê quán – xứ sở</td></tr>
+      <tr><td class="k">2. Bao–thuộc</td><td><b>Khái quát ↔ cụ thể</b> (phân loại)</td><td>Danh từ</td><td>thực vật – hoa – hoa hồng</td></tr>
+      <tr><td class="k">3. Tổng–phân</td><td><b>Chỉnh thể ↔ bộ phận</b> (cấu tạo)</td><td>Danh từ</td><td>cơ thể – đầu – mắt</td></tr>
+      <tr><td class="k">4. Cách thức</td><td>Hành động ↔ <b>cách làm</b> nó</td><td>Động từ</td><td>chết – tự tử – uống thuốc độc</td></tr>
+      <tr><td class="k">5. Thuộc tính</td><td>Đối tượng ↔ <b>tính chất</b> của nó</td><td>Danh/động từ ↔ tính từ</td><td>kích thước – to / nhỏ</td></tr>
+      <tr><td class="k">6. Đối lập</td><td><b>Hai cực</b> cùng một trục nghĩa</td><td>Tính từ</td><td>yêu – ghét; đẹp – xấu</td></tr>
+      <tr><td class="k">7. Nhân quả</td><td><b>Nguyên nhân → kết quả</b></td><td>Động từ</td><td>đập – vỡ; học – hành</td></tr>
+      <tr><td class="k">8. Suy ra</td><td><b>Biểu hiện ⇒ trạng thái</b> tiềm ẩn</td><td>Động/tính từ</td><td>gãi ⇒ ngứa; ngáp ⇒ buồn ngủ</td></tr></table>
+      <p style="font-size:12.5px;color:#7a70a8">🔎 Ghi nhớ theo cặp: <b>Tương đồng ↔ Đối lập</b> (2 cực nghĩa) · <b>Bao–thuộc ↔ Tổng–phân</b> (2 kiểu phân cấp) · <b>Cách thức ↔ Thuộc tính</b> (cách làm &amp; tính chất) · <b>Nhân quả ↔ Suy ra</b> (2 kiểu liên kết logic)</p>`},
+
+    {e:'🔁', t:'1.2.1. Quan hệ tương đồng (đồng nghĩa)', s:'Đồng nghĩa', col:'c5', b:`<p>Giữa những từ có <b>nó giống/như nhau</b> và <b>thay thế được</b> cho nhau.</p><span class="pill ly">LÝ THUYẾT</span>`, c:[
+      {e:'📌', t:'Định nghĩa &amp; góc nhìn nhận thức', s:'Thay thế', col:'c5', b:`<ul>
+        <li>Quan hệ giữa những từ ngữ có <b>nó giống nhau hoặc gần giống nhau</b>, <b>có thể thay thế</b> cho nhau trong rất nhiều ngữ cảnh.</li>
+        <li>Nhận thức: trước cùng một đối tượng nhưng với <b>cách thức &amp; mức độ phản ánh khác nhau</b> → loạt từ đồng nghĩa.</li>
+        <li>Hoặc phản ánh <b>nhiều đối tượng tương tự nhau về thuộc tính cơ bản</b> → loạt đồng nghĩa từ vựng.</li></ul>`},
+      {e:'🗂️', t:'Phân loại mạng đồng nghĩa (bảng)', s:'Phân loại', col:'c5', w:1, k:'bang', b:`
+        <table class="tbl"><tr><th style="width:26%">Cơ sở phân</th><th>Các loại</th><th style="width:30%">Lưu ý quan trọng</th></tr>
+        <tr><td class="k">Theo chức năng biểu nghĩa</td><td>đồng nghĩa <b>danh từ</b> · <b>động từ</b> · <b>tính từ</b> · <b>quan hệ từ</b> · <b>tình thái từ</b></td><td rowspan="2">Phức tạp nhất: đồng nghĩa không hoàn toàn <b>tính từ</b><br>Kế đến: <b>động từ</b><br>→ 2 mạng “đóng vai trò to lớn” trong giao tiếp &amp; nhận thức</td></tr>
+        <tr><td class="k">Theo cấu trúc ngữ nghĩa</td><td><b>Đồng nghĩa hoàn toàn</b> · <b>Đồng nghĩa không hoàn toàn</b> (tương đối)</td></tr>
+        <tr><td class="k">Lớp của ĐKHT</td><td colspan="2">ĐKHT chia 2 lớp theo 2 kiểu quan hệ phổ biến: <b>“rộng – hẹp”</b> và <b>“định danh”</b> → xem 2 nhánh bên dưới</td></tr></table>`},
+      {e:'📗', t:'Đồng nghĩa RỘNG – HẸP', s:'Rộng hẹp', col:'c5', b:`<p>Phản ánh phương thức <b>khái quát – cụ thể</b> của thực thể.</p>`, c:[
+        {e:'📌', t:'Khái niệm rộng – hẹp', s:'Khái quát', col:'c5', b:`<ul>
+          <li>Nhận thức thực thể khách quan là quá trình phức tạp; thực thể tương đồng tồn tại theo phương thức <b>khái quát – cụ thể</b>.</li>
+          <li>Từ ghi lại quá trình đó → tạo ra kiểu đồng nghĩa rộng – hẹp.</li>
+          <li>Từ phản ánh thuộc tính <b>khái quát</b> = bình diện <b>RỘNG</b> = <b>từ trung tâm</b> của dãy đồng nghĩa.</li>
+          <li>Ngược lại = bình diện <b>HẸP</b>.</li></ul>`},
+        {e:'📖', t:'Ví dụ: quê hương – quê quán – xứ sở', s:'Ví dụ', col:'c5', w:1, b:`
+          <table class="tbl"><tr><th style="width:17%">Từ</th><th style="width:16%">Bình diện</th><th>Nét nghĩa riêng (điểm khác với “quê hương”)</th></tr>
+          <tr><td class="k">quê hương</td><td>RỘNG (trung tâm)</td><td>Nơi một người <b>sinh ra và lớn lên</b>; gắn bó về sinh hoạt; có tình cảm sâu nặng</td></tr>
+          <tr><td class="k">quê quán</td><td>HẸP</td><td>Nhấn mạnh nơi chứa yếu tố <b>ảnh hưởng lên nhân cách – đặc trưng văn hóa</b> của người đó (bố mẹ sinh ra, lớn lên) → dùng trong <b>bản khai lý lịch</b></td></tr>
+          <tr><td class="k">xứ sở</td><td>HẸP</td><td>Nhấn mạnh <b>văn hóa khu biệt – sản vật đặc thù</b>, tạo nên kí ức cho con người vùng đất đó: xứ dừa, xứ Huế, xứ Nghệ…</td></tr></table>`},
+        {e:'🔗', t:'Cấu trúc cặp rộng – hẹp', s:'Cặp đơn', col:'c5', b:`<p>Thường là <b>từ đơn 1 âm tiết</b> ghép với nhau thành từ ghép, <b>độ lệch nghĩa rất nhỏ</b>:</p>
+          <span class="kw">nhìn – ngắm</span><span class="kw">dại – khờ</span><span class="kw">xinh – đẹp</span><span class="kw">yêu – thương</span><span class="kw">to – lớn</span><span class="kw">bực – tức</span><span class="kw">buồn – rầu</span><span class="kw">quen – biết</span><span class="kw">hiểu – biết</span><span class="kw">cực – khổ</span><span class="kw">nổi – trội</span><span class="kw">khỏe – mạnh</span><span class="kw">đầy – đủ</span><span class="kw">ngăn – cấm</span><span class="kw">nhường – nhịn</span><span class="kw">hư – hỏng</span><span class="kw">khiếp – sợ</span><span class="kw">non – trẻ</span><span class="kw">lựa – chọn</span><span class="kw">sửa – chữa</span><span class="kw">cứng – rắn</span><span class="kw">ưa – chuộng</span><span class="kw">khô – ráo</span><span class="kw">lôi – kéo</span><span class="kw">ràng – buộc</span>`}
+      ]},
+      {e:'📘', t:'Đồng nghĩa ĐỊNH DANH', s:'Định danh', col:'c5', b:`<p>Nhiều sự vật khác nhau nhưng có <b>phẩm chất cơ bản giống nhau</b> → gọi bằng các từ khác nhau.</p>`, c:[
+        {e:'📌', t:'Khái niệm định danh', s:'Phẩm chất', col:'c5', b:`<ul>
+          <li>Con người nhận thấy nhiều sự vật hiện tượng khác nhau nhưng có <b>phẩm chất cơ bản giống nhau</b> → phản ánh vào những từ vựng khác nhau; mỗi từ hướng đến <b>một đối tượng phản ánh nhất định</b>.</li>
+          <li>Các từ này thường <b>đi kèm một danh từ khác</b> để làm rõ nghĩa, biểu thị <b>tính chất của đối tượng</b> ở danh từ đó.</li>
+          <li>Phải <b>nắm vững nghĩa từng từ</b> để phân biệt đối tượng định danh ở tính chất tinh vi, có tính phân biệt.</li></ul>`},
+        {e:'🎯', t:'Tương quan định danh – thao tác so sánh', s:'So sánh', col:'c5', b:`<ul>
+          <li><b>Tương quan định danh</b> = quan hệ mà các từ đồng nghĩa được đặt trong <b>sự so sánh giữa hai chu cảnh khác nhau</b>.</li>
+          <li>Hai từ hướng đến biểu đạt thuộc tính cho <b>hai đối tượng khác nhau</b> → rất dễ lẫn vì tương đồng lớn.</li>
+          <li><b>Mẫu phân biệt (mặc định làm bài):</b><br><i>“từ Ax – từ By: A và B khác nhau ở chỗ, A nhấn mạnh đến x, B nhấn mạnh đến y”</i></li></ul>`},
+        {e:'📖', t:'Ví dụ dãy đồng nghĩa định danh', s:'Ví dụ', col:'c5', b:`<span class="kw">muộn màng – muộn mằn</span><span class="kw">đực – trống</span><span class="kw">gái – mái</span><span class="kw">khi – lúc</span><span class="kw">chốc – lát</span><span class="kw">hai – đôi – cặp</span><span class="kw">tìm – kiếm</span><span class="kw">và – với – cùng</span><span class="kw">do – bởi – tại – vì</span><span class="kw">không – chưa – chẳng</span><span class="kw">đừng – chớ</span><span class="kw">tròn xoe – tròn quay – tròn trịa – tròn trùng trục</span><span class="kw">trắng tinh – trắng nõn – trắng ngần – trắng bóc – trắng trẻo – trắng xóa – trắng muốt</span><span class="kw">đen thui – đen sì – đen láy – đen nhẻm – đen trũi</span><span class="kw">tối mịt – tối sầm – tối đen – tối mù</span><span class="kw">ngọt lừ – ngọt lịm – ngọt ngào</span><span class="kw">buồn thiu – buồn tênh</span>`}
+      ]}
+    ]},
+
+    {e:'📚', t:'1.2.2. Quan hệ bao – thuộc', s:'Phân cấp', col:'c2', b:`<p><b>Thượng danh bao hạ danh</b>: khái quát ↔ cụ thể (phân loại sự vật).</p>`, c:[
+      {e:'📌', t:'Khái niệm bao – thuộc', s:'Khái quát', col:'c2', b:`<ul>
+        <li>Phổ biến của <b>mạng danh từ</b>, nhất là trường nghĩa phản ánh <b>phân loại</b> sự vật, hiện tượng của thế giới khách quan.</li>
+        <li><b>“Thượng danh” bao thuộc “hạ danh”</b>: từ có phạm vi khái quát rộng hơn ↔ từ hẹp hơn, cụ thể hơn.</li>
+        <li>Mối quan hệ <b>phân cấp</b>: tổ chức từ vựng theo trật tự <b>từ khái quát đến cụ thể/chuyên biệt</b>.</li>
+        <li>Trong ngôn ngữ học truyền thống: quan hệ giữa <b>tên gọi của trường tương cận</b> với các phần tử bao chứa nó.</li></ul>`},
+      {e:'🔗', t:'Ví dụ chuỗi phân loại nhiều tầng', s:'Chuỗi', col:'c2', b:`
+        <span class="kw">thực vật → hoa → hoa hồng → hoa hồng bạch</span><br>
+        <span class="kw">dụng cụ học tập → bút → bút lông</span><br>
+        <span class="kw">động vật → chó → chó cỏ</span>
+        <ul><li>Yếu tố đứng trước có tính <b>khái quát cao hơn</b> và bao chứa yếu tố đứng sau.</li>
+        <li>Cấu trúc kéo dài thành <b>nhiều tầng bậc</b> → chuỗi phân loại liên tục.</li>
+        <li>Liên hệ chủ yếu mang tính <b>khái niệm và nhận thức</b> (không nhất thiết là liên hệ thực tế).</li></ul>`},
+      {e:'⚖️', t:'Bao từ ↔ Thuộc từ (bảng)', s:'Nội ngoại', col:'c2', w:1, k:'bang', b:`
+        <table class="tbl"><tr><th style="width:20%">Đặc điểm</th><th style="width:40%">Bao từ (đứng trước)</th><th>Thuộc từ (đứng sau)</th></tr>
+        <tr><td class="k">Nội hàm</td><td><b>Rộng hơn</b></td><td><b>Cụ thể, chi tiết hơn</b></td></tr>
+        <tr><td class="k">Ngoại diên</td><td><b>Hẹp hơn</b> về đặc trưng xác định</td><td>Nằm trong <b>phạm vi ngoại diên</b> của bao từ</td></tr>
+        <tr><td class="k">Ví dụ</td><td>động vật (bao từ)</td><td>chó (thuộc từ)</td></tr></table>
+        <p style="font-size:12.5px;color:#7a70a8">🔎 Ghi nhớ: <b>NGOẠI DIÊN</b> của bao từ rộng hơn · <b>NỘI HÀM</b> của thuộc từ sâu hơn</p>`},
+      {e:'🧠', t:'Vì sao quan hệ này quan trọng?', s:'Ghi nhớ', col:'c2', b:`<ul>
+        <li>Tổ chức kinh nghiệm của con người thành <b>các lớp, cấp độ</b> → thuận lợi cho <b>ghi nhớ, tư duy và giao tiếp</b>.</li>
+        <li>Là <b>cơ chế nền tảng</b> hình thành cấu trúc phân cấp của mạng từ.</li>
+        <li>Thể hiện <b>cách tư duy phân loại</b> của con người khi tri nhận và gọi tên sự vật.</li></ul>`}
+    ]},
+
+    {e:'🧩', t:'1.2.3. Quan hệ tổng – phân', s:'Bộ phận', col:'c3', b:`<p>Chỉnh thể ↔ bộ phận (liên hệ cấu tạo, thực tại).</p>`, c:[
+      {e:'📌', t:'Khái niệm tổng – phân', s:'Chỉnh thể', col:'c3', b:`<ul>
+        <li>Phổ biến trong <b>mạng danh từ</b>: giữa <b>từ</b> với <b>phân từ</b> – phản ánh sự vật có mối quan hệ <b>phụ thuộc lẫn nhau</b> trong thực tiễn tồn tại.</li>
+        <li>Dựa trên mối liên hệ <b>cấu tạo hoặc thành phần</b> giữa chỉnh thể và bộ phận.</li>
+        <li>Có thể xem như <b>dạng thức đặc thù của quan hệ bao thuộc</b>; cũng là quan hệ giữa tên gọi trường tương cận với <b>phần tử sở thuộc</b>.</li></ul>`},
+      {e:'🔗', t:'Ví dụ', s:'Ví dụ', col:'c3', b:`
+        <span class="kw">cơ thể → đầu → mắt → con ngươi</span><br>
+        <span class="kw">cây → cành → nhánh → lá</span><br>
+        <span class="kw">bán đảo Đông Dương → Việt Nam → Miền Bắc → Hà Nội</span>
+        <p style="font-size:13px">Yếu tố đứng sau là <b>bộ phận, thành phần, đối tượng cấu thành</b> yếu tố đứng trước.</p>`},
+      {e:'⚖️', t:'Tổng–phân khác Bao–thuộc ở đâu?', s:'Khác biệt', col:'c3', w:1, k:'bang', b:`
+        <table class="tbl"><tr><th style="width:20%">Tiêu chí</th><th style="width:40%">Bao – thuộc</th><th>Tổng – phân</th></tr>
+        <tr><td class="k">Cơ sở</td><td>Phân loại <b>khái niệm</b> (khái quát – cụ thể)</td><td>Liên hệ <b>thực tại</b>: cấu tạo, thành phần</td></tr>
+        <tr><td class="k">Mối liên hệ</td><td>Chủ yếu mang tính khái niệm</td><td>Gắn bó hữu cơ: <b>tồn tại, vận hành, tác động qua lại</b></td></tr>
+        <tr><td class="k">Ví dụ</td><td>động vật – chó (chỉ khác <b>loại</b>)</td><td>mắt là bộ phận của đầu, đầu của cơ thể (gắn trong cấu trúc sinh học)</td></tr></table>`},
+      {e:'🏷️', t:'Tổng từ ↔ Phân từ', s:'Tên gọi', col:'c3', b:`<ul>
+        <li>Đứng trước = <b>tổng từ</b> (biểu thị chỉnh thể).</li>
+        <li>Đứng sau = <b>phân từ</b> (biểu thị bộ phận/thành tố cấu thành).</li>
+        <li>Thể hiện cách tri nhận thế giới theo cấu trúc <b>chỉnh thể – bộ phận</b>: không gian, lãnh thổ, cơ thể, cấu tạo sự vật.</li></ul>`}
+    ]},
+
+    {e:'🛠️', t:'1.2.4. Quan hệ cách thức', s:'Phương thức', col:'c4', b:`<p>Mạng <b>động từ</b>: cách thực hiện hành động.</p>`, c:[
+      {e:'📌', t:'Khái niệm cách thức', s:'Cách làm', col:'c4', b:`<ul>
+        <li>Phổ biến của <b>mạng động từ</b>: nghĩa từ này thể hiện <b>cách thức thực hiện</b> hành động/trạng thái/quá trình do từ kia biểu thị.</li>
+        <li>Trật tự: từ <b>khái quát</b> → hành động <b>cụ thể hóa</b> bằng phương thức, hình thức, điều kiện nhất định.</li></ul>`},
+      {e:'🔗', t:'Ví dụ', s:'Ví dụ', col:'c4', b:`
+        <span class="kw">biến đổi → giảm giá trị / tăng giá trị</span><br>
+        <span class="kw">chết → tự tử / bệnh</span> <span class="kw">tự tử → nhảy cầu / uống thuốc độc</span><br>
+        <span class="kw">chặt → chặt bằng dao / chặt bằng rìu</span><br>
+        <span class="kw">đánh → đánh bằng dùi cui / đánh bằng nắm đấm</span>
+        <p style="font-size:13px">Yếu tố sau hàm chứa <b>cách thức, phương tiện, hình thức cụ thể hóa</b> hành động ở yếu tố trước.</p>`},
+      {e:'⚖️', t:'So với quan hệ bao – thuộc', s:'Khác biệt', col:'c4', b:`<ul>
+        <li><b>Giống:</b> đều thể hiện sự <b>phân cấp từ rộng đến hẹp</b>.</li>
+        <li><b>Khác:</b> bao–thuộc: các danh từ khác nhau về <b>loại hình sự vật</b> (động vật – chó); cách thức: các động từ khác nhau ở <b>cách thức, phương tiện, mức độ, hình thái</b> thực hiện hoạt động.</li></ul>`},
+      {e:'🌟', t:'Ý nghĩa', s:'Linh hoạt', col:'c4', b:`<ul>
+        <li>Một hành động tổng quát cụ thể hóa thành <b>nhiều biến thể</b> tùy mục đích, phương tiện, hoàn cảnh, sắc thái.</li>
+        <li>Cho thấy tính <b>linh hoạt và giàu khả năng phân hóa</b> của hệ thống động từ.</li></ul>`}
+    ]},
+
+    {e:'🏷️', t:'1.2.5. Quan hệ thuộc tính', s:'Tính chất', col:'c6', b:`<p>Đối tượng ↔ <b>tính chất</b> của nó (danh/động từ ↔ tính từ).</p>`, c:[
+      {e:'📌', t:'Khái niệm thuộc tính', s:'Đặc điểm', col:'c6', b:`<ul>
+        <li>Quan hệ giữa lớp <b>danh từ</b> (đặc biệt danh từ trừu tượng chỉ thực thể, trạng thái) hoặc <b>động từ</b> với các <b>tính từ</b> biểu thị đặc điểm, tính chất của chúng.</li>
+        <li>Nếu các quan hệ trước thiên về <b>phân loại / cấu trúc</b> thì quan hệ này nhấn mạnh <b>đặc trưng, phẩm chất</b> của đối tượng và hành động.</li></ul>`},
+      {e:'⚖️', t:'Thuộc tính LƯỠNG TRỊ (2 cực)', s:'Hai cực', col:'c6', b:`
+        <span class="kw">kích thước: to / nhỏ</span><span class="kw">vận tốc: nhanh / chậm</span><span class="kw">số lượng: nhiều / ít</span><span class="kw">sức mạnh: yếu / khỏe</span><br>
+        <span class="kw">chạy: nhanh / chậm</span><span class="kw">đánh: mạnh / yếu</span>
+        <p style="font-size:13px">Tồn tại theo cặp song hành, xác định theo <b>trục đối lập tương đối rõ ràng</b> → dễ định vị mức độ, đặc điểm.</p>`},
+      {e:'🌈', t:'Thuộc tính ĐA TRỊ (phổ liên tục)', s:'Phổ liên tục', col:'c6', b:`<ul>
+        <li>Cấu trúc phức tạp hơn: thực thể <b>“con người”</b> gắn với: cao, thấp, hiền, dữ, thông minh, vụng về, đẹp, xấu…</li>
+        <li>Hoạt động <b>“nói”</b> gắn với: nhỏ nhẹ, gay gắt, rành rọt, ấp úng, thật, dối…</li>
+        <li>Trải dài trên <b>phổ liên tục</b> về mức độ, sắc thái, giá trị biểu cảm (không chỉ 2 cực).</li></ul>`},
+      {e:'🧠', t:'Bản chất &amp; vai trò', s:'Đánh giá', col:'c6', b:`<ul>
+        <li>Sự vật, hành động luôn được nhìn nhận qua hệ thống thuộc tính gắn <b>kinh nghiệm, cảm xúc, chuẩn mực xã hội</b>.</li>
+        <li>Làm <b>giàu khả năng biểu đạt</b>; thể hiện chiều sâu nhận thức và <b>thái độ</b> của chủ thể.</li></ul>`}
+    ]},
+
+    {e:'↔️', t:'1.2.6. Quan hệ đối lập (trái nghĩa)', s:'Trái nghĩa', col:'c5', b:`<p>Hai cực của <b>cùng một trục nghĩa</b>.</p>`, c:[
+      {e:'📌', t:'Khái niệm đối lập', s:'Hai cực', col:'c5', b:`<ul>
+        <li>Chủ yếu giữa các đơn vị <b>cùng lớp từ</b>, đặc biệt phổ biến ở <b>tính từ</b>: có tính chất tương liên nhưng chứa một/số <b>nguyên tố đối lập</b>.</li>
+        <li>Vừa có <b>điểm chung</b> về phạm vi ý nghĩa, vừa <b>khác biệt</b> ở nét nghĩa cốt lõi tạo nên sự đối lập.</li></ul>`},
+      {e:'🔗', t:'Ví dụ', s:'Ví dụ', col:'c5', b:`
+        <span class="kw">yêu – ghét</span><span class="kw">đẹp – xấu</span><span class="kw">dài – ngắn</span><span class="kw">sạch – bẩn</span><span class="kw">nhỏ – to</span>
+        <p style="font-size:13px">Hai yếu tố cùng quy chiếu về <b>một thuộc tính / một bình diện đánh giá</b> (tình cảm, thẩm mĩ, kích thước, độ dài…) nhưng ở <b>hai cực</b> của cùng trục nghĩa.</p>`},
+      {e:'🧩', t:'Cấu trúc hệ thống đối lập', s:'Trục nghĩa', col:'c5', b:`<ul>
+        <li>Trục nhị phân: <b>to / nhỏ</b>, <b>cao / thấp</b>.</li>
+        <li>Hệ thống phức tạp hơn: <b>tốt / xấu / trung bình</b>.</li>
+        <li>Tồn tại theo <b>cặp hoặc chuỗi</b> → tạo cấu trúc <b>cân bằng</b> và tính “động” cho hệ thống ngữ nghĩa.</li></ul>`},
+      {e:'🌟', t:'Vai trò', s:'Ranh giới', col:'c5', b:`<ul>
+        <li>Sự tồn tại của một đơn vị thường kéo theo đơn vị đối lập → trường nghĩa <b>hoàn chỉnh, chặt chẽ</b> hơn.</li>
+        <li>Giúp xác định <b>ranh giới ý nghĩa</b> rõ ràng → biểu đạt chính xác mức độ, giá trị, thái độ.</li>
+        <li>Phản ánh tư duy theo <b>nguyên lí đối lập</b> – nguyên lí cơ bản trong nhận thức và phân loại thế giới.</li></ul>`}
+    ]},
+
+    {e:'💥', t:'1.2.7. Quan hệ nhân quả', s:'Nguyên quả', col:'c4', b:`<p><b>Nguyên nhân → kết quả</b> trong chuỗi hành động.</p>`, c:[
+      {e:'📌', t:'Khái niệm nhân quả', s:'Tác động', col:'c4', b:`<ul>
+        <li>Chủ yếu giữa các đơn vị <b>động từ</b>: hành động/quá trình ở từ này là <b>nguyên nhân</b> dẫn đến hành động, trạng thái hay kết quả ở từ kia.</li>
+        <li>Phản ánh <b>trực tiếp logic vận động</b> của sự việc; tổ chức kinh nghiệm theo chuỗi <b>nguyên nhân – kết quả</b>.</li></ul>`},
+      {e:'🔗', t:'Ví dụ', s:'Ví dụ', col:'c4', b:`
+        <span class="kw">đập → vỡ</span><span class="kw">giết → chết</span><span class="kw">triệu tập → họp</span><span class="kw">tìm → thấy</span><span class="kw">đốt → cháy</span><span class="kw">học → hành</span><span class="kw">đi → đến</span><span class="kw">chiến tranh → đau thương</span>
+        <ul><li>Từ trước = hành động <b>tác động / khởi phát</b>; từ sau = <b>hệ quả, trạng thái, kết cục</b>.</li>
+        <li>Có thể diễn ra <b>trực tiếp</b> (đập → vỡ) hoặc <b>gián tiếp</b> qua nhiều bước trung gian.</li></ul>`},
+      {e:'⚠️', t:'Lưu ý: tất yếu hay xác suất?', s:'Tất yếu', col:'c4', b:`<ul>
+        <li>Có trường hợp kết quả là <b>hệ quả tất yếu</b> của nguyên nhân.</li>
+        <li>Có trường hợp mang tính <b>xác suất</b>, phụ thuộc bối cảnh và điều kiện thực hiện.</li>
+        <li>⚠️ Tránh <b>suy diễn máy móc, giản đơn, một chiều</b> khi dạy học.</li></ul>`},
+      {e:'🌟', t:'Vai trò trong văn bản', s:'Tuyến tính', col:'c4', b:`<ul>
+        <li>Hình thành chuỗi hành động có <b>tính tuyến tính</b> → cấu trúc <b>tự sự mạch lạc</b>.</li>
+        <li>Người nghe/đọc có cơ sở <b>suy luận</b> được logic diễn biến sự việc.</li>
+        <li>Giá trị trong <b>tổ chức văn bản</b> và <b>tư duy logic</b>.</li></ul>`}
+    ]},
+
+    {e:'🔍', t:'1.2.8. Quan hệ suy ra', s:'Suy luận', col:'c3', b:`<p>Biểu hiện bề mặt ⇒ <b>trạng thái tiềm ẩn</b>.</p>`, c:[
+      {e:'📌', t:'Khái niệm suy ra', s:'Điều kiện', col:'c3', b:`<ul>
+        <li>Giữa <b>động từ ↔ động từ hoặc tính từ</b>: hành động/trạng thái ở từ này <b>chỉ tồn tại khi có</b> hành động/trạng thái ở từ kia (trước đó hoặc đồng thời).</li>
+        <li>Cơ chế <b>suy luận</b>: từ biểu hiện bề mặt → điều kiện, nguyên nhân hoặc trạng thái tiềm ẩn phía sau.</li></ul>`},
+      {e:'🔗', t:'Ví dụ', s:'Ví dụ', col:'c3', b:`
+        <span class="kw">gãi ⇒ ngứa</span><span class="kw">ngáy ⇒ ngủ</span><span class="kw">ngáp ⇒ buồn ngủ</span><span class="kw">gỡ ⇒ rối</span><span class="kw">vá ⇒ rách</span><span class="kw">bội ước ⇒ cam kết</span>
+        <ul><li>Yếu tố 1 = hành động/biểu hiện <b>quan sát được</b>; yếu tố 2 = trạng thái/điều kiện/tiền đề logic <b>được suy luận</b>.</li>
+        <li>Không có “ngứa” thì khó có “gãi”; không có “rách” thì không cần “vá”.</li></ul>`},
+      {e:'⚖️', t:'Suy ra khác nhân quả ở đâu?', s:'Khác biệt', col:'c3', w:1, k:'bang', b:`
+        <table class="tbl"><tr><th style="width:18%">Quan hệ</th><th style="width:41%">Nhân quả</th><th>Suy ra</th></tr>
+        <tr><td class="k">Hướng liên hệ</td><td>Nguyên nhân <b>trực tiếp tạo ra kết quả</b> trong chuỗi hành động</td><td>Quan hệ <b>logic – điều kiện</b>: tồn tại yếu tố này <b>hàm chứa</b> tồn tại (hoặc đã từng tồn tại) yếu tố kia</td></tr>
+        <tr><td class="k">Bản chất</td><td>Tiến trình sự việc</td><td><b>Mang tính lập luận</b>, phản ánh năng lực suy diễn</td></tr></table>`},
+      {e:'🌟', t:'Vai trò', s:'Tiết kiệm', col:'c3', b:`<ul>
+        <li>Dựa trên <b>tri thức nền và kinh nghiệm sống</b> chung của người nói – người nghe.</li>
+        <li>Ngôn ngữ không chỉ phản ánh thực tại mà còn <b>hàm chứa khả năng suy luận</b>.</li>
+        <li><b>Tiết kiệm lời nói</b>, tăng chiều sâu ý nghĩa trong giao tiếp và tổ chức văn bản.</li></ul>`}
+    ]}
+  ]}
+]},
+
+/* ================= PHẦN 2 ================= */
+{e:'🧱', t:'PHẦN 2 · MA TRẬN GIẢ LẬP 3 BẬC', s:'Thực hành', col:'c2', b:`<p>Áp dụng cho bài văn <b>miêu tả nhân vật Thạch Sanh</b>. Quy trình <b>5 bước</b> + 2 bảng.</p><span class="pill th">THỰC HÀNH – tự làm</span>`, c:[
+  {e:'🪜', t:'Số bậc theo từng khối lớp (bảng)', s:'Phân bậc', col:'c2', w:1, k:'bang', b:`
+    <table class="tbl"><tr><th style="width:22%">Khối lớp</th><th style="width:20%">Số bậc</th><th>Tổ chức ma trận</th></tr>
+    <tr><td class="k">Lớp 2, 3</td><td>2 – 3 bậc</td><td>câu, từ <i>hoặc</i> bài, câu, từ</td></tr>
+    <tr><td class="k">Lớp 4, 5</td><td>4 bậc</td><td>bài, đoạn, câu, từ</td></tr>
+    <tr><td class="k">Dùng ở đây</td><td><b>3 bậc</b></td><td><b>BẬC 1 – BÀI · BẬC 2 – CÂU · BẬC 3 – TỪ</b></td></tr></table>
+    <p style="font-size:12.5px;color:#7a70a8">🔎 Số bậc tùy <b>khả năng tư duy và năng lực ngôn ngữ</b> của từng khối lớp.</p>`},
+  {e:'🔺', t:'3 bậc là gì? (mô hình mô phỏng)', s:'3 bậc', col:'c2', b:`
+    <ul><li><b>BẬC 1 – BÀI:</b> từ khóa của bài.</li>
+    <li><b>BẬC 2 – CÂU:</b> ý chính của câu.</li>
+    <li><b>BẬC 3 – TỪ:</b> từ khóa viết thành câu.</li></ul>
+    <p style="font-size:13px">Lấy <b>từ</b> làm đơn vị đại diện → mô hình hóa phần thân bài của đề bài.</p>`+SVG_PYRAMID},
+  {e:'⚙️', t:'Quy trình 5 bước (tổng quan)', s:'5 bước', col:'c2', b:`
+    <span class="kw">1 Ra đề</span><span class="kw">2 Lập ma trận</span><span class="kw">3 Chọn kết quả</span><span class="kw">4 Câu cốt lõi &amp; cải biến</span><span class="kw">5 Ghép thành bài</span>`+SVG_5BUOC,
+  c:[
+    {e:'1️⃣', t:'Bước 1 · Ra đề', s:'Ra đề', col:'c2', k:'th', b:`<ul>
+      <li>Đề mẫu: <b>“Hãy miêu tả nhân vật Thạch Sanh trong truyện cổ tích Thạch Sanh.”</b></li>
+      <li>Có thể thay bằng: <b>người em</b> trong truyện <i>Ăn khế trả vàng</i>, hoặc một <b>con vật, cây cối, đồ vật</b> trong truyện dân gian khác – các bước tiến hành vẫn giữ nguyên.</li></ul><span class="pill th">THỰC HÀNH</span>`},
+    {e:'2️⃣', t:'Bước 2 · Lập ma trận 3 bậc (Bảng 1)', s:'Ma trận', col:'c2', w:1, k:'bang', b:`
+      <p>Lấy từ làm đơn vị đại diện, mô hình hóa phần thân bài thành ma trận 3 bậc:</p>
+      <table class="tbl">
+      <tr><th style="width:47%">BẬC 2 – CÂU (ý chính của câu)</th><th>BẬC 3 – TỪ (từ khóa viết thành câu)</th></tr>
+      <tr><td colspan="2" style="background:#eafaf5;font-weight:800;color:#0d6b52">BÀI: Thạch Sanh – người anh hùng thật thà, dũng cảm, nhân hậu (truyện cổ tích Thạch Sanh)</td></tr>
+      <tr><td colspan="2" style="background:#f3f1ff;font-weight:800;color:#5b4a9e">A · Hoàn cảnh, xuất thân</td></tr>
+      <tr><td>A1) Thạch Sanh mồ côi cha mẹ, sống cùng mẹ già dưới gốc cây đa ở đầu làng.</td><td>mồ côi; sống cùng mẹ già; gốc cây đa; đầu làng; nghèo khó</td></tr>
+      <tr><td>A2) Nhà nghèo nhưng Thạch Sanh chăm chỉ làm việc, luôn hiếu thảo với mẹ.</td><td>nghèo khó; chăm chỉ; hiếu thảo; lam lũ; vất vả; phụng dưỡng</td></tr>
+      <tr><td colspan="2" style="background:#f3f1ff;font-weight:800;color:#5b4a9e">B · Ngoại hình</td></tr>
+      <tr><td>B1) Thạch Sanh có vóc dáng cao to, vạm vỡ, khỏe mạnh.</td><td>cao to; vạm vỡ; khỏe mạnh; rắn rỏi; cường tráng; dõng sái</td></tr>
+      <tr><td>B2) Gương mặt sáng, đôi mắt sáng, toát lên khí phách của người anh hùng.</td><td>gương mặt sáng; đôi mắt sáng; khí phách; tuấn tú; uy dũng</td></tr>
+      <tr><td>B3) Chàng thanh niên mặc áo vải thô, tay cầm rìu sắt đi làm.</td><td>áo vải thô; rìu sắt; giản dị; mộc mạc; cần cù</td></tr>
+      <tr><td colspan="2" style="background:#f3f1ff;font-weight:800;color:#5b4a9e">C · Tính cách</td></tr>
+      <tr><td>C1) Thạch Sanh thật thà, chất phác, ngay thẳng.</td><td>thật thà; chất phác; ngay thẳng; thật thắn; hồn nhiên</td></tr>
+      <tr><td>C2) Chàng gan dạ, dũng cảm, không sợ bất cứ hiểm nguy nào.</td><td>gan dạ; dũng cảm; kiên cường; bất khuất; không sợ</td></tr>
+      <tr><td>C3) Thạch Sanh nhân hậu, độ lượng, sẵn sàng tha thứ cho người đã hại mình.</td><td>nhân hậu; độ lượng; tha thứ; bao dung; vị tha</td></tr>
+      <tr><td>C4) Chàng trọng nghĩa, không ham sang phụ quý, không oán giận ai.</td><td>trọng nghĩa; không ham sang phụ quý; không oán giận; trong sáng</td></tr>
+      <tr><td colspan="2" style="background:#f3f1ff;font-weight:800;color:#5b4a9e">D · Tài năng</td></tr>
+      <tr><td>D1) Thạch Sanh tài giỏi: bắn cung giỏi, chặt cây khỏe, đánh roi thần.</td><td>bắn cung; chặt cây; đánh roi; tài giỏi; thành thạo; khéo léo</td></tr>
+      <tr><td>D2) Chàng luyện được sấm sét, chế tạo được đao, búa, cung tên.</td><td>sấm sét; đao; búa; cung tên; luyện; chế tạo; tài năng</td></tr>
+      <tr><td colspan="2" style="background:#f3f1ff;font-weight:800;color:#5b4a9e">E · Chiến công</td></tr>
+      <tr><td>E1) Thạch Sanh giết yêu tinh, cứu công chúa Thủy Tề.</td><td>giết yêu tinh; cứu công chúa; chiến công; cứu mạng; dũng cảm</td></tr>
+      <tr><td>E2) Chàng cứu vua khỏi bầy chim dữ và trừ chằn tinh hung dữ.</td><td>cứu vua; chim dữ; trừ chằn tinh; hung dữ; diệt trừ</td></tr>
+      <tr><td>E3) Chàng dùng tiếng đàn xua tan quân địch, giữ vững đất nước.</td><td>tiếng đàn; xua tan quân địch; giữ vững; hòa bình; an lành</td></tr>
+      <tr><td colspan="2" style="background:#f3f1ff;font-weight:800;color:#5b4a9e">F · Tình cảm, kết quả</td></tr>
+      <tr><td>F1) Thạch Sanh hiếu thảo với mẹ, thủy chung, chung tình với công chúa.</td><td>hiếu thảo; thủy chung; chung tình; trọng tình trọng nghĩa</td></tr>
+      <tr><td>F2) Cuối cùng, Thạch Sanh được vua gả công chúa, được nhân dân yêu mến.</td><td>được gả công chúa; ban thưởng; yêu mến; kính phục; hạnh phúc</td></tr></table>
+      <p class="doc">📌 <b>Ghi chú:</b> Ma trận trên là <b>ma trận tối giản</b>. Trong cột Bậc 2, <b>ký tự đầu tiên (A, B, C, D, E, F) chỉ nhóm ý</b> – tương ứng với đoạn văn khi viết bài; <b>số đứng sau</b> là thứ tự câu trong nhóm ý đó.</p>`},
+    {e:'3️⃣', t:'Bước 3 · Lựa chọn kết quả ma trận', s:'Chọn', col:'c2', k:'th', b:`<ul>
+      <li><b>(1)</b> Chọn các phần tử <b>đoạn</b> (từ đại diện cho đoạn) + sắp xếp theo trật tự nhất định.</li>
+      <li><b>(2)</b> Trong mỗi đoạn, chọn các phần tử <b>câu</b> + sắp xếp theo trật tự nhất định.</li>
+      <li><b>(3)</b> Chọn các <b>từ</b> (đại diện cho chính nó) để viết thành câu.</li></ul>
+      <p><b>Trật tự đoạn:</b> A (Hoàn cảnh, xuất thân) – B (Ngoại hình) – C (Tính cách) – D (Tài năng) – E (Chiến công) – F (Tình cảm, kết quả)</p>
+      <p><b>Số câu chọn:</b> A(A1, A2) · B(B1, B2, B3) · C(C1–C4) · D(D1, D2) · E(E1–E3) · F(F1, F2)</p>
+      <p><b>Phương án rút gọn cho học sinh yếu:</b> <span class="kw">A(A1, A2)</span><span class="kw">B(B1, B2)</span><span class="kw">C(C1, C3)</span><span class="kw">F(F2)</span></p>
+      <span class="pill th">THỰC HÀNH</span>`},
+    {e:'4️⃣', t:'Bước 4 · Câu cốt lõi &amp; cải biến (Bảng 2)', s:'Cải biến', col:'c2', w:1, k:'bang', b:`
+      <p>Từ khóa ở cột <b>Bậc 3</b> → viết <b>câu cốt lõi</b> → cải biến bằng 3 thao tác: <b>THÊM · THAY THẾ · HOÁN VỊ</b> để có nhiều phương án phù hợp từng đối tượng học sinh.</p>
+      <table class="tbl"><tr><th style="width:42%">Câu cốt lõi (chưa cải biến)</th><th>Câu sau khi cải biến (kèm thao tác)</th></tr>
+      <tr><td>Thạch Sanh mồ côi cha mẹ, sống với mẹ già dưới gốc cây đa.</td><td><b>Thêm:</b> Từ nhỏ, Thạch Sanh đã mồ côi cha mẹ, cùng mẹ già sống dưới gốc cây đa lớn ở đầu làng.</td></tr>
+      <tr><td>Thạch Sanh có vóc dáng vạm vỡ, khỏe mạnh.</td><td><b>Thay thế:</b> Thạch Sanh có vóc dáng cao to, vạm vỡ, rắn rỏi, đầy sức mạnh.</td></tr>
+      <tr><td>Thạch Sanh gan dạ, dũng cảm.</td><td><b>Thêm:</b> Chàng là người gan dạ, dũng cảm, chưa bao giờ biết sợ trước mọi hiểm nguy.</td></tr>
+      <tr><td>Thạch Sanh nhân hậu, tha thứ cho Lý Thông.</td><td><b>Thêm:</b> Dù bị Lý Thông hãm hại, Thạch Sanh vẫn nhân hậu, bao dung và sẵn sàng tha thứ cho anh ta.</td></tr>
+      <tr><td>Thạch Sanh giết yêu tinh, cứu công chúa.</td><td><b>Thay thế:</b> Chàng dũng sĩ Thạch Sanh đã giết chết yêu tinh, cứu được công chúa Thủy Tề.</td></tr>
+      <tr><td>Thạch Sanh được vua gả công chúa, được nhân dân yêu mến.</td><td><b>Thêm:</b> Nhờ những chiến công to lớn, cuối cùng Thạch Sanh được vua gả công chúa và được mọi người yêu mến, kính phục.</td></tr>
+      <tr><td>Thạch Sanh chăm chỉ làm việc, phụng dưỡng mẹ.</td><td><b>Hoán vị:</b> Chăm chỉ làm việc và phụng dưỡng mẹ già, Thạch Sanh sống thật hiếu thảo.</td></tr></table>
+      <span class="pill th">THỰC HÀNH</span>`},
+    {e:'5️⃣', t:'Bước 5 · Ghép thành bài', s:'Ghép bài', col:'c2', k:'th', b:`<ul>
+      <li>Ghép các câu đã chọn theo <b>trật tự đoạn – câu</b> ở Bước 3.</li>
+      <li>Thêm <b>câu mở bài</b> và <b>câu kết bài</b> để hoàn chỉnh.</li></ul>
+      <span class="pill th">THỰC HÀNH</span>`,
+    c:[
+      {e:'📄', t:'Bài văn mẫu: Thạch Sanh (bài hoàn chỉnh)', s:'Bài mẫu', col:'c2', w:1, b:`
+        <p><b>Mở bài:</b> Trong các truyện cổ tích Việt Nam, em thích nhất là Thạch Sanh – một người anh hùng thật thà, dũng cảm và nhân hậu.</p>
+        <p><b>Đoạn 1 (A+B):</b> Từ nhỏ, Thạch Sanh đã mồ côi cha mẹ, cùng mẹ già sống dưới gốc cây đa lớn ở đầu làng. Nhà nghèo nhưng chàng rất chăm chỉ làm việc và luôn hiếu thảo với mẹ. Thạch Sanh có vóc dáng cao to, vạm vỡ, rắn rỏi; gương mặt sáng, đôi mắt toát lên khí phách của người anh hùng.</p>
+        <p><b>Đoạn 2 (C+D+E):</b> Chàng thật thà, chất phác, gan dạ, dũng cảm và rất nhân hậu, bao dung. Dù bị Lý Thông hãm hại, Thạch Sanh vẫn sẵn sàng tha thứ cho người đã có lỗi với mình. Chàng tài giỏi bắn cung, chặt cây, luyện được sấm sét và chế tạo được đao, búa, cung tên. Nhờ tài năng và lòng dũng cảm, Thạch Sanh đã giết yêu tinh, cứu công chúa, cứu vua khỏi bầy chim dữ, trừ chằn tinh và đánh tan quân địch, giữ lại hòa bình cho nhân dân.</p>
+        <p><b>Kết bài:</b> Nhờ những chiến công và phẩm chất tốt đẹp, cuối cùng Thạch Sanh được vua gả công chúa cho, sống hạnh phúc và được mọi người yêu mến, kính phục. Em rất ngưỡng mộ Thạch Sanh và mong mình cũng sẽ thật thà, chăm chỉ, dũng cảm như chàng.</p>`}
+    ]}
+  ]},
+  {e:'📎', t:'Phụ lục: Ma trận nhân vật người em – Ăn khế trả vàng (Bảng 3)', s:'Phụ lục', col:'c2', w:1, k:'bang', b:`
+    <p>Áp dụng đúng 5 bước ở Phần 2 (ra đề → lập ma trận → chọn kết quả → câu cốt lõi &amp; cải biến → ghép thành bài):</p>
+    <table class="tbl"><tr><th style="width:47%">BẬC 2 – CÂU (ý chính của câu)</th><th>BẬC 3 – TỪ (từ khóa viết thành câu)</th></tr>
+    <tr><td colspan="2" style="background:#eafaf5;font-weight:800;color:#0d6b52">BÀI: Người em thật thà, chăm chỉ, tốt bụng (truyện Ăn khế trả vàng)</td></tr>
+    <tr><td>A1) Người em nghèo khó nhưng thật thà, chăm chỉ và luôn tin lời anh.</td><td>nghèo khó; thật thà; chăm chỉ; tin lời anh; hiền lành</td></tr>
+    <tr><td>A2) Người em chăm chỉ gieo trồng cây khế, ngày ngày tưới nước, bón phân.</td><td>cây khế; gieo trồng; tưới nước; bón phân; chịu khó; vun xới</td></tr>
+    <tr><td>B1) Mùa xuân, cây khế ra hoa, xum xuê, xanh tốt.</td><td>ra hoa; xum xuê; xanh tốt; tươi tốt; sum suê</td></tr>
+    <tr><td>B2) Đến mùa, cây khế ra thật nhiều quả to, vàng rực.</td><td>ra quả; thật nhiều; quả to; vàng rực; nặng trĩu</td></tr>
+    <tr><td>C1) Người em vui mừng, ngạc nhiên vì quả khế lạ mắt.</td><td>vui mừng; ngạc nhiên; lạ mắt; thích thú</td></tr>
+    <tr><td>C2) Người em chia sẻ quả khế cho đại bàng, đưa cao hơn.</td><td>chia sẻ; đưa cao; đại bàng; không tiếc</td></tr>
+    <tr><td>C3) Người em khiêng ba bao vàng từ hang trở về nhà.</td><td>khiêng; ba bao vàng; hang; trở về nhà</td></tr>
+    <tr><td>D1) Người em thật thà, hiền lành, không tham lam, giàu tình nghĩa.</td><td>thật thà; hiền lành; không tham lam; giàu tình nghĩa</td></tr>
+    <tr><td>D2) Nhờ chăm chỉ, thật thà, người em được sống sung túc, hạnh phúc.</td><td>chăm chỉ; thật thà; sung túc; hạnh phúc; được đền đáp</td></tr></table>
+    <p class="doc">📌 <b>Ghi chú:</b> Từ ma trận trên, học sinh <b>chọn đoạn (A – D)</b> → <b>chọn câu</b> trong mỗi đoạn → <b>viết câu cốt lõi</b> → <b>cải biến câu</b> theo đúng quy trình ở Bước 3 và Bước 4.</p>`}
+]},
+
+/* ================= CÂU HỎI ================= */
+{e:'❓', t:'CÂU HỎI ÔN TẬP', s:'Câu hỏi', col:'c3', b:`<p><b>Chương 1</b>: trường từ vựng, mạng từ · <b>Chương 4</b>: tạo lập ma trận từ vựng ngữ nghĩa.</p>`, c:[
+  {e:'📘', t:'Chương 1 – Trường từ vựng, mạng từ', s:'Chương 1', col:'c3', b:`<p>3 câu hỏi: thuyết minh quan hệ · đồng nghĩa định danh · đồng nghĩa rộng–hẹp &amp; vận dụng dạy học.</p>`, c:[
+    {e:'1️⃣', t:'Câu 1 · Thuyết minh trường từ vựng &amp; các quan hệ mạng từ', s:'Thuyết minh', col:'c3', k:'ly', b:`<p><b>Đề bài:</b> Thuyết minh về <b>trường từ vựng và các loại quan hệ trong mạng từ tiếng Việt</b> (nội dung và những ứng dụng).</p>
+      <p class="doc">📖 <b>Thắc mắc?</b> Xem lại Phần 1 – 1.1 (khái niệm, ứng dụng) và 1.2 (8 quan hệ) ở nhánh trái.</p><span class="pill ly">LÝ THUYẾT</span>`},
+    {e:'2️⃣', t:'Câu 2 · Đồng nghĩa ĐỊNH DANH (thiết lập dãy + phân biệt)', s:'Định danh', col:'c3', k:'ly', b:`<ul>
+      <li>Thuyết trình về hiện tượng <b>đồng nghĩa định danh</b> và thiết lập một <b>dãy (hoặc cặp)</b> đồng nghĩa định danh.</li>
+      <li>Tìm <b>nét nghĩa phân biệt</b> giữa các từ qua <b>phân tích và so sánh cấu trúc ngữ nghĩa</b>.</li>
+      <li><b>Mẫu (bắt buộc dùng):</b><br><i>“từ Ax – từ By: A và B khác nhau ở chỗ, A nhấn mạnh đến x, B nhấn mạnh đến y”</i></li>
+      <li>⚠️ <b>Không sử dụng lại</b> các từ đã được lí giải trong ví dụ của tài liệu.</li></ul>
+      <p class="doc">📖 Tham khảo nhánh <b>1.2.1 → Đồng nghĩa ĐỊNH DANH</b>.</p><span class="pill ly">LÝ THUYẾT</span>`},
+    {e:'3️⃣', t:'Câu 3 · Đồng nghĩa RỘNG – HẸP (thiết lập dãy + phân biệt)', s:'Rộng hẹp', col:'c3', k:'ly', b:`<ul>
+      <li>Thuyết trình về hiện tượng <b>đồng nghĩa rộng – hẹp</b> và thiết lập một <b>dãy (hoặc cặp)</b>.</li>
+      <li>Tìm nét nghĩa khác biệt giữa <b>từ thuộc bình diện hẹp</b> so với <b>từ thuộc bình diện rộng</b> qua <b>phân tích nghĩa tố</b> và <b>so sánh cấu trúc ngữ nghĩa</b>.</li>
+      <li><b>Mẫu:</b> <i>“A rộng – B hẹp: B khác A ở chỗ – B nhấn mạnh đến [thuộc tính x]”</i></li>
+      <li>⚠️ <b>Không sử dụng lại</b> các từ đã được lí giải trong ví dụ.</li></ul>
+      <p class="doc">📖 Tham khảo nhánh <b>1.2.1 → Đồng nghĩa RỘNG – HẸP</b>.</p><span class="pill ly">LÝ THUYẾT</span>`},
+    {e:'4️⃣', t:'Câu 4 · Vận dụng quan hệ mạng từ vào DẠY HỌC tiểu học', s:'Dạy học', col:'c3', k:'ly', b:`<p><b>Đề bài:</b> Thuyết minh về việc <b>vận dụng các quan hệ mạng từ vào dạy học tiếng Việt cho học sinh tiểu học</b>.</p>
+      <p style="font-size:12.5px;color:#7a70a8">(Trong tài liệu, câu này được đánh số 3 – lần thứ hai.)</p>
+      <p class="doc">📖 Gợi ý: lấy từ <b>ứng dụng</b> (1.1) + <b>8 quan hệ</b> (1.2) + ví dụ minh họa phù hợp HS tiểu học.</p><span class="pill ly">LÝ THUYẾT</span>`}
+  ]},
+  {e:'📗', t:'Chương 4 – Tạo lập ma trận từ vựng ngữ nghĩa', s:'Chương 4', col:'c3', b:`<p>2 câu: xu hướng tạo lập ma trận · lập ma trận &amp; viết bài.</p>`, c:[
+    {e:'1️⃣', t:'Câu 1 · Hai xu hướng tạo lập ma trận &amp; ứng dụng', s:'Xu hướng', col:'c3', k:'ly', b:`<p><b>Đề bài:</b> Thuyết minh về <b>hai xu hướng tạo lập ma trận từ vựng ngữ nghĩa</b> và nêu những <b>ứng dụng</b> của nó.</p>
+      <p class="doc">📖 <b>Thắc mắc?</b> Nội dung này nằm trong giáo trình – mở file <b>AACHUYÊN ĐỀ PHÁT TRIỂN NN.2026.docx</b> (Chương 4) để xem chi tiết.</p><span class="pill ly">LÝ THUYẾT</span>`},
+    {e:'2️⃣', t:'Câu 2 · Lập ma trận &amp; viết bài văn hoàn chỉnh', s:'Lập ma trận', col:'c3', k:'th', b:`<ul>
+      <li>Lập ma trận cho <b>một bài văn miêu tả</b> (cây, vật, con vật, cảnh vật, người… trong các truyện cổ tích) và dùng nó để viết bài hoàn chỉnh.</li>
+      <li>Độ khó tương đương trình độ học sinh <b>lớp 3, 4 hoặc 5</b>.</li>
+      <li><b>Quy trình:</b> ra đề → lập ma trận → chọn 1 kết quả → viết câu cốt lõi và cải biến câu → chọn câu và ghép thành bài hoàn chỉnh.</li>
+      <li>⚠️ <b>Không bắt buộc</b> làm phần Mở đầu và Kết luận.</li></ul>
+      <p class="doc">📖 Làm theo đúng 5 bước ở nhánh <b>PHẦN 2</b> (tham khảo Bảng 1 – Thạch Sanh / Bảng 3 – Ăn khế trả vàng).</p><span class="pill th">THỰC HÀNH</span>`}
+  ]},
+  {e:'📖', t:'Nơi tra cứu khi thắc mắc', s:'Tài liệu', col:'c3', b:`<ul>
+    <li><b>Thắc mắc phần lý thuyết</b> → mở <i>Ôn tập - Mạng từ và ma trận giả lập 3 bậc.docx</i> (trích nguyên văn giáo trình).</li>
+    <li><b>Thắc mắc deeper / Chương 4</b> → mở <i>AACHUYÊN ĐỀ PHÁT TRIỂN NN.2026.docx</i> (Giáo trình Phát triển ngôn ngữ – Chuyên đề 2026).</li></ul>
+    <p class="doc">💡 Nhấn nút <b>📖 Tài liệu gốc</b> trên thanh công cụ để mở file luôn.</p>`}
+]},
+
+/* ================= MẸO ================= */
+{e:'🎯', t:'MẸO ÔN THUỘC &amp; LUYỆN TẬP', s:'Mẹo', col:'c4', b:`<p>Học thuộc theo <b>cặp</b>, theo <b>bảng</b>, theo <b>1 từ</b>.</p><span class="pill th">THỰC HÀNH</span>`, c:[
+  {e:'🧠', t:'Mách: nhớ 8 quan hệ theo 4 cặp', s:'4 cặp', col:'c4', w:1, b:`
+    <table class="tbl"><tr><th style="width:30%">Cặp nhớ</th><th style="width:32%">Ý nghĩa</th><th>Ví dụ “mắc xích”</th></tr>
+    <tr><td class="k">Tương đồng ↔ Đối lập</td><td>2 cực của <b>nghĩa</b></td><td>quê hương – quê sở / yêu – ghét</td></tr>
+    <tr><td class="k">Bao–thuộc ↔ Tổng–phân</td><td>2 kiểu <b>phân cấp</b></td><td>động vật – chó / cơ thể – đầu</td></tr>
+    <tr><td class="k">Cách thức ↔ Thuộc tính</td><td><b>Cách làm</b> &amp; <b>tính chất</b></td><td>chết – tự tử / kích thước – to nhỏ</td></tr>
+    <tr><td class="k">Nhân quả ↔ Suy ra</td><td>2 kiểu <b>liên kết logic</b></td><td>đập – vỡ / gãi ⇒ ngứa</td></tr></table>
+    <p style="font-size:13px">🔎 <b>Thứ tự 8 quan hệ:</b> Tương đồng → Bao–thuộc → Tổng–phân → Cách thức → Thuộc tính → Đối lập → Nhân quả → Suy ra.</p>`},
+  {e:'✍️', t:'Mách: nhớ 5 bước viết văn qua ma trận', s:'5 bước', col:'c4', b:`<p><b>Đ – M – S – C – G</b>:</p>
+    <span class="kw">Đề</span><span class="kw">Ma trận</span><span class="kw">Chọn</span><span class="kw">Cải biến</span><span class="kw">Ghép</span>
+    <ul><li><b>Đề</b> → <b>Ma trận</b> (bài–câu–từ) → <b>Chọn</b> (đoạn, câu, từ) → <b>Cải biến</b> (thêm, thay thế, hoán vị) → <b>Ghép</b> (mở bài + thân + kết bài)</li></ul>`},
+  {e:'🔤', t:'Mách: nhớ 6 nhóm ý A–F (mở bài → kết bài)', s:'A–F', col:'c4', b:`<ul>
+    <li><b>A</b> – Xuất thân, hoàn cảnh</li><li><b>B</b> – Ngoại hình</li><li><b>C</b> – Tính cách</li>
+    <li><b>D</b> – Tài năng</li><li><b>E</b> – Chiến công</li><li><b>F</b> – Tình cảm, kết quả</li></ul>
+    <p style="font-size:13px">🔎 Đúng <b>trình tự giới thiệu một con người</b>: từ <b>xuất thân</b> → <b>kết quả</b>.</p>`},
+  {e:'🧪', t:'Hỏi nhanh – đáp nhanh (tự kiểm tra)', s:'Tự kiểm', col:'c4', b:`<ul>
+    <li>🔍 <b>8 quan hệ</b> gồm những gì? → <i>6 cặp trên</i></li>
+    <li>🔍 <b>Trường từ vựng cũ</b> khác <b>mạng từ</b> ở đâu? → <i>phạm vi/ranh giới ↔ liên kết/vận hành</i></li>
+    <li>🔍 <b>3 bậc</b> là gì? → <i>Bài – Câu – Từ</i></li>
+    <li>🔍 <b>5 bước</b>? → <i>Đề – Ma trận – Chọn – Cải biến – Ghép</i></li>
+    <li>🔍 <b>3 thao tác cải biến</b>? → <i>Thêm – Thay thế – Hoán vị</i></li>
+    <li>🔍 <b>Rộng–hẹp</b> khác <b>định danh</b> ở đâu? → <i>khái quát–cụ thể ↔ chu cảnh so sánh 2 đối tượng</i></li>
+    <li>🔍 <b>Nhân quả</b> khác <b>suy ra</b> ở đâu? → <i>nguyên nhân tạo kết quả ↔ điều kiện hàm chứa</i></li></ul>
+    <span class="pill th">THỰC HÀNH – tự trả lời trước khi bấm mở</span>`},
+  {e:'📄', t:'Bảng “câu cốt lõi → câu hoàn chỉnh” cần thuộc thao tác', s:'3 thao tác', col:'c4', w:1, k:'bang', b:`
+    <table class="tbl"><tr><th style="width:16%">Thao tác</th><th style="width:42%">Làm gì?</th><th>Ví dụ</th></tr>
+    <tr><td class="k">THÊM</td><td>Bổ sung chi tiết, từ láy, trạng ngữ…</td><td>“Thạch Sanh mồ côi cha mẹ, sống với mẹ già dưới gốc cây đa.” → <b>Từ nhỏ,</b> Thạch Sanh đã mồ côi… <b>gốc cây đa lớn ở đầu làng.</b></td></tr>
+    <tr><td class="k">THAY THẾ</td><td>Đổi từ bằng từ đồng nghĩa phong phú hơn</td><td>“vạm vỡ, khỏe mạnh” → “cao to, vạm vỡ, <b>rắn rỏi, đầy sức mạnh</b>”</td></tr>
+    <tr><td class="k">HOÁN VỊ</td><td>Đảo trật tự các thành phần trong câu</td><td>“Thạch Sanh chăm chỉ làm việc, phụng dưỡng mẹ.” → <b>Chăm chỉ làm việc và phụng dưỡng mẹ già,</b> Thạch Sanh sống thật hiếu thảo.</td></tr></table>`}
+]}
+]};
+</script>
+<script id="app">
+(function(){
+'use strict';
+const world = document.getElementById('world');
+const svg   = document.getElementById('links');
+const vp    = document.getElementById('viewport');
+const qin   = document.getElementById('q');
+const qcnt  = document.getElementById('qcount');
+const zind  = document.getElementById('zoomind');
+const CX = 4000, CY = 3000, VG = 20, HG = 60;
+const PALETTE = {c1:['#5b9df9','#eef5ff'], c2:['#31c1a0','#eafaf5'], c3:['#9b7ef0','#f4f0ff'],
+                 c4:['#f79b5c','#fff5ec'], c5:['#f77fb3','#fff0f6'], c6:['#e6b93c','#fffbe9']};
+const BADGE = {th:['th','THỰC HÀNH'], bang:['bang','BẢNG'], ly:['ly','LÝ THUYẾT'], vd:['vd','VÍ DỤ']};
+const KEY = 'on-tap-mangtu-v1';
+const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+let nodesList = [], root = null, hits = [], hitIdx = 0, allSum = false;
+
+/* ---------- build ---------- */
+function build(d, parent, color, idx){
+  const n = {d, parent, depth: parent? parent.depth+1 : 0,
+             id: parent? parent.id+'.'+idx : 'r',
+             children:[], ox:0, oy:0, collapsed:false, sum:false,
+             w:312, h:60, x:0, y:0, fx:0, fy:0, color: color || 'c1', text:''};
+  const col = d.col || color || 'c1';
+  n.color = col;
+  const el = document.createElement('div');
+  el.className = 'node' + (n.depth===0 ? ' root' : ' d'+Math.min(n.depth,5)) +
+                 (d.w===1?' wide':'') + (d.w===2?' xwide':'');
+  if(PALETTE[col]){ el.style.setProperty('--c', PALETTE[col][0]); el.style.setProperty('--bg', PALETTE[col][1]); }
+  else { el.style.setProperty('--c','#ff8fb8'); el.style.setProperty('--bg','#ffffff'); }
+
+  const bd = d.k ? BADGE[d.k] : null;
+  const head = document.createElement('div');
+  head.className = 'nhead';
+  head.innerHTML =
+    (bd? `<span class="pill ${bd[0]}" style="margin:0;order:-1">${bd[1]}</span>`:'') +
+    `<span class="ne">${d.e||'📌'}</span><span class="nt">${d.t}</span><span class="ctrl"></span>`;
+  const ctrl = head.querySelector('.ctrl');
+  const bSum = document.createElement('button');
+  bSum.className='b sum'; bSum.title='Tóm tắt còn 1 từ'; bSum.textContent='🔎';
+  ctrl.appendChild(bSum);
+  const bFold = document.createElement('button');
+  bFold.className='b fold';
+  ctrl.appendChild(bFold);
+
+  const body = document.createElement('div');
+  body.className='nbody';
+  body.innerHTML = (d.b||'') ;
+  const sumline = document.createElement('div');
+  sumline.className='sumline';
+  sumline.textContent = d.s || (d.t||'').split(/[ ·–-]/)[0];
+
+  el.appendChild(head); el.appendChild(body); el.appendChild(sumline);
+  world.appendChild(el);
+  n.el = el; n.head = head; n.body = body; n.bFold = bFold; n.bSum = bSum;
+  el.__node = n;
+
+  bFold.addEventListener('click', e=>{ e.stopPropagation(); toggleFold(n); });
+  bSum.addEventListener('click', e=>{ e.stopPropagation(); setSum(n, !n.sum); save(); });
+  head.addEventListener('dblclick', e=>{ if(e.target.closest('button')) return; setSum(n,!n.sum); save(); });
+  head.addEventListener('pointerdown', e=>startDrag(e, n));
+
+  (d.c||[]).forEach((cd,i)=> n.children.push(build(cd, n, col, i)));
+  n.collapsed = n.depth >= 1;              // mở sẵn: gốc + 4 nhánh chính
+  nodesList.push(n);
+  n.text = norm(el.textContent);
+  return n;
+}
+
+/* ---------- visibility ---------- */
+function isVisible(n){ let p=n.parent; while(p){ if(p.collapsed) return false; p=p.parent; } return true; }
+function kids(n){ return n.collapsed ? [] : n.children; }
+function refreshVis(){ nodesList.forEach(n=>{ n.el.style.display = isVisible(n) ? '' : 'none'; }); }
+
+/* ---------- layout ---------- */
+function subH(n){
+  const k = kids(n);
+  if(!k.length) return n.h;
+  let s=0; k.forEach((c,i)=>{ s += subH(c) + (i?VG:0); });
+  return Math.max(s, n.h);
+}
+function shiftSub(n, dy){ n.y += dy; kids(n).forEach(c=>shiftSub(c, dy)); }
+
+function layout(){
+  nodesList.forEach(n=>{ if(isVisible(n)){ n.w = n.el.offsetWidth || n.w; n.h = n.el.offsetHeight || n.h; } });
+  const top = root.collapsed ? [] : root.children;
+  const order = top.map(c=>({c, h:subH(c)})).sort((a,b)=>b.h-a.h);
+  const side = new Map(); let hR=0, hL=0;
+  order.forEach(o=>{ if(hL<=hR){ side.set(o.c,-1); hL+=o.h+VG; } else { side.set(o.c,1); hR+=o.h+VG; } });
+
+  function place(n, s, parent, cur){
+    n.x = parent ? parent.x + s*(parent.w/2 + HG + n.w/2) : 0;
+    const k = kids(n);
+    if(!k.length){ n.y = cur.v + n.h/2; cur.v += n.h + VG; return; }
+    const start = cur.v;
+    k.forEach(c=>place(c, s, n, cur));
+    const first = k[0], last = k[k.length-1];
+    const topY = first.y - first.h/2, botY = last.y + last.h/2;
+    const need = n.h - (botY - topY);
+    if(need > 0){ k.forEach(c=>shiftSub(c, need/2)); cur.v += need; }
+    n.y = (first.y + last.y)/2;
+  }
+  const curR={v:0}, curL={v:0};
+  top.forEach(c=>{ const s=side.get(c); place(c, s, root, s>0?curR:curL); });
+  const offR = -curR.v/2, offL = -curL.v/2;
+  top.forEach(c=>{ shiftSub(c, side.get(c)>0 ? offR : offL); });
+  root.x = 0; root.y = 0;
+  updatePos(); drawLinks();
+}
+function updatePos(){
+  (function walk(n, ax, ay){
+    ax += n.ox; ay += n.oy;
+    n.fx = n.x + ax; n.fy = n.y + ay;
+    n.el.style.left = (CX + n.fx - n.w/2) + 'px';
+    n.el.style.top  = (CY + n.fy - n.h/2) + 'px';
+    kids(n).forEach(c=>walk(c, ax, ay));
+  })(root, 0, 0);
+}
+function drawLinks(){
+  const out=[];
+  nodesList.forEach(n=>{
+    if(!n.parent || !isVisible(n)) return;
+    const p = n.parent;
+    const s = n.fx >= p.fx ? 1 : -1;
+    const x1 = CX + p.fx + s*p.w/2, y1 = CY + p.fy;
+    const x2 = CX + n.fx - s*n.w/2, y2 = CY + n.fy;
+    const dx = x2 - x1;
+    out.push(`<path class="link" d="M${x1},${y1} C${x1+dx*.45},${y1} ${x2-dx*.45},${y2} ${x2},${y2}" stroke="${n.color && PALETTE[n.color] ? PALETTE[n.color][0] : '#c9bdf0'}"/>`);
+  });
+  svg.innerHTML = out.join('');
+}
+function relayout(){ refreshVis(); layout(); }
+
+/* ---------- view ---------- */
+const view = {x:0, y:0, s:1};
+const COARSE = matchMedia('(pointer:coarse)').matches;
+const HINT_DEFAULT = document.getElementById('hint').innerHTML;
+const HINT_TOUCH = 'Vuốt <b>nền</b> để di chuyển • Chúm <b>2 ngón</b> để zoom • Nhấn <b>khối</b> để đọc • Nhấn <b>+</b> mở nhánh';
+function applyView(){
+  world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.s})`;
+  zind.textContent = Math.round(view.s*100) + '%';
+  const h = document.getElementById('hint');
+  const small = view.s < .3;
+  h.style.background = small ? 'rgba(190,70,120,.92)' : 'rgba(60,54,90,.88)';
+  h.innerHTML = small ? '🔍 <b>Ảnh tổng quan</b> – nhập <b>từ khóa</b> để nhảy tới ý cần học, hoặc bấm <b>+</b> mở từng nhánh để đọc'
+                      : (COARSE ? HINT_TOUCH : HINT_DEFAULT);
+}
+function fit(){
+  let a=1e9,b=-1e9,c=1e9,d=-1e9;
+  nodesList.forEach(n=>{ if(!isVisible(n)) return;
+    a=Math.min(a,n.fx-n.w/2); b=Math.max(b,n.fx+n.w/2);
+    c=Math.min(c,n.fy-n.h/2); d=Math.max(d,n.fy+n.h/2); });
+  if(a>b) return;
+  const vw=innerWidth, vh=innerHeight;
+  view.s = clamp(Math.min((vw-70)/(b-a), (vh-150)/(d-c)), .08, 1.15);
+  view.x = vw/2 - ((a+b)/2 + CX)*view.s;
+  view.y = vh/2 - ((c+d)/2 + CY)*view.s;
+  applyView(); saveView();
+}
+function centerOn(n){
+  view.x = innerWidth/2 - (n.fx + CX)*view.s;
+  view.y = innerHeight/2 - (n.fy + CY)*view.s;
+  applyView(); saveView();
+}
+function zoomAt(cx, cy, ns){
+  ns = clamp(ns, .08, 2.6);
+  view.x = cx - (cx - view.x)*(ns/view.s);
+  view.y = cy - (cy - view.y)*(ns/view.s);
+  view.s = ns; applyView();
+}
+vp.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const f = Math.exp(-e.deltaY*0.0016);
+  const ns = clamp(view.s*f, .08, 2.6);
+  view.x = e.clientX - (e.clientX - view.x)*(ns/view.s);
+  view.y = e.clientY - (e.clientY - view.y)*(ns/view.s);
+  view.s = ns; applyView(); saveView();
+},{passive:false});
+/* ---------- gestures: pan / pinch / double-tap (chuột + cảm ứng) ---------- */
+const ptrs = new Map();                 // pointer đang chạm trên nền
+let pan = null, pinch = null, activePinch = false;
+let lastTapT = 0, lastTapX = 0, lastTapY = 0;
+
+vp.addEventListener('pointerdown', e=>{
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(ptrs.size === 2){                  // => bắt đầu chụm 2 ngón tay
+    pan = null;
+    const p = [...ptrs.values()];
+    pinch = {d: Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y) || 1,
+             mx:(p[0].x+p[1].x)/2, my:(p[0].y+p[1].y)/2,
+             vx:view.x, vy:view.y, s:view.s};
+    activePinch = true;
+    vp.classList.add('panning');
+    return;
+  }
+  if(ptrs.size > 2 || e.target.closest('.node')) return;
+  vp.classList.add('panning');
+  pan = {sx:e.clientX, sy:e.clientY, vx:view.x, vy:view.y};
+  if(e.pointerType === 'touch'){        // chạm 2 lần = phóng to tại điểm chạm
+    const now = Date.now();
+    if(now - lastTapT < 300 && Math.hypot(e.clientX-lastTapX, e.clientY-lastTapY) < 30){
+      zoomAt(e.clientX, e.clientY, view.s*1.7);
+      lastTapT = 0; pan = null; saveView(); return;
+    }
+    lastTapT = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  }
+});
+
+window.addEventListener('pointermove', e=>{
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(pinch && ptrs.size >= 2){         // chụm 2 ngón: zoom + di chuyển theo giữa 2 ngón
+    const p = [...ptrs.values()];
+    const d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y) || 1;
+    const mx = (p[0].x+p[1].x)/2, my = (p[0].y+p[1].y)/2;
+    const ns = clamp(pinch.s * (d/pinch.d), .08, 2.6);
+    const r = ns/pinch.s;
+    view.x = (pinch.vx - pinch.mx)*r + mx;
+    view.y = (pinch.vy - pinch.my)*r + my;
+    view.s = ns; applyView();
+    return;
+  }
+  if(pan && ptrs.size === 1){
+    view.x = pan.vx + (e.clientX - pan.sx);
+    view.y = pan.vy + (e.clientY - pan.sy);
+    applyView();
+  }
+});
+function endPointer(e){
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  if(pinch && ptrs.size < 2) pinch = null;
+  if(ptrs.size === 0){
+    activePinch = false; pan = null;
+    vp.classList.remove('panning'); saveView();
+  } else if(ptrs.size === 1 && !pinch){
+    const p = [...ptrs.values()][0];   // vẫn còn 1 ngón => tiếp tục kéo nền
+    pan = {sx:p.x, sy:p.y, vx:view.x, vy:view.y};
+  }
+}
+window.addEventListener('pointerup', endPointer);
+window.addEventListener('pointercancel', endPointer);
+
+/* ---------- cảm ứng: vuốt khối để di chuyển bản đồ, nhấn khối để đọc ---------- */
+world.addEventListener('pointerdown', e=>{
+  const el = e.target.closest('.node');
+  if(!el || !el.__node) return;
+  if(e.target.closest('.nhead, a, button, input')) return;
+  const n = el.__node, touch = (e.pointerType === 'touch');
+  const sx=e.clientX, sy=e.clientY, vx=view.x, vy=view.y;
+  let moved=false, dead=false;
+  const mv=ev=>{
+    if(activePinch) dead = true;       // có 2 ngón => nhường cho thao tác chụm
+    if(dead) return;
+    const dx=ev.clientX-sx, dy=ev.clientY-sy;
+    if(!moved && Math.hypot(dx,dy) > 8) moved = true;
+    if(moved){ view.x = vx+dx; view.y = vy+dy; applyView(); }
+  };
+  const up=()=>{
+    window.removeEventListener('pointermove',mv);
+    window.removeEventListener('pointerup',up);
+    window.removeEventListener('pointercancel',up);
+    if(dead) return;
+    if(moved) saveView();
+    else if(touch) openReader(n);
+  };
+  window.addEventListener('pointermove',mv);
+  window.addEventListener('pointerup',up);
+  window.addEventListener('pointercancel',up);
+});
+
+/* ---------- nút phóng to / thu nhỏ ---------- */
+document.getElementById('btnZin').onclick  = ()=>{ zoomAt(innerWidth/2, innerHeight/2, view.s*1.3);  saveView(); };
+document.getElementById('btnZout').onclick = ()=>{ zoomAt(innerWidth/2, innerHeight/2, view.s/1.3);  saveView(); };
+
+/* ---------- bảng đọc toàn màn hình (chạm vào khối) ---------- */
+const reader = document.getElementById('reader');
+function openReader(n){
+  if(!n) return;
+  const dec = document.createElement('div');
+  dec.innerHTML = n.d.t || '';
+  reader.querySelector('.remo').textContent = n.d.e || '📌';
+  reader.querySelector('.rtit').textContent = dec.textContent;
+  const rb = reader.querySelector('.rbody');
+  rb.innerHTML = (n.d.b || '') +
+    (n.children.length ? `<p class="doc">💡 Đây chỉ là nội dung của khối này. Bấm <b>✕</b> rồi nhấn <b>+</b> trên bản đồ để xem ${total(n)} khối con.</p>` : '');
+  rb.querySelectorAll('table.tbl').forEach(t=>{
+    const w = document.createElement('div'); w.className = 'tscroll';
+    t.parentNode.insertBefore(w, t); w.appendChild(t);
+  });
+  rb.scrollTop = 0;
+  reader.classList.add('on');
+  try{ history.pushState({reader:1}, ''); }catch(err){}
+}
+function closeReader(fromPop){
+  if(!reader.classList.contains('on')) return;
+  reader.classList.remove('on');
+  if(!fromPop){ try{ history.back(); }catch(err){} }
+}
+document.getElementById('rClose').onclick = ()=>closeReader();
+window.addEventListener('popstate', ()=>{ if(reader.classList.contains('on')) closeReader(true); });
+window.addEventListener('keydown', e=>{ if(e.key==='Escape') closeReader(); });
+
+/* ---------- drag node (move block) ---------- */
+function startDrag(e, n){
+  if(e.target.closest('button')) return;
+  e.preventDefault(); e.stopPropagation();
+  const sx=e.clientX, sy=e.clientY, ox0=n.ox, oy0=n.oy;
+  const touch = (e.pointerType === 'touch');
+  let moved=false;
+  n.el.classList.add('carry');
+  const mv=ev=>{
+    const dx=(ev.clientX-sx)/view.s, dy=(ev.clientY-sy)/view.s;
+    if(!moved && Math.hypot(dx,dy)<3) return;
+    moved=true;
+    n.ox = ox0+dx; n.oy = oy0+dy; updatePos(); drawLinks();
+  };
+  const up=()=>{ n.el.classList.remove('carry');
+    window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up);
+    if(moved) save();
+    else if(touch) openReader(n); };   // chạm nhẹ vào thanh màu = đọc khối
+  window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up);
+}
+
+/* ---------- fold / summary ---------- */
+function toggleFold(n){ if(!n.children.length) return; n.collapsed=!n.collapsed; relayout(); save(); }
+function setSum(n, on){ n.sum=on; n.el.classList.toggle('is-sum', on); n.bSum.classList.toggle('on', on); }
+function syncFold(){ nodesList.forEach(n=>{
+  if(n.children.length){ n.bFold.style.display=''; n.bFold.textContent = n.collapsed ? '+'+total(n) : '−'; }
+  else n.bFold.style.display='none'; }); }
+function total(n){ let c=0; (function w(x){ x.children.forEach(k=>{ c++; w(k); }); })(n); return c; }
+
+/* ---------- search ---------- */
+const normQ = norm;
+function search(q){
+  hits = [];
+  nodesList.forEach(n=>n.el.classList.remove('hit','dim'));
+  const query = normQ(q.trim());
+  if(!query){ qcnt.textContent=''; syncFold(); return; }
+  const anc = new Set();
+  nodesList.forEach(n=>{
+    if(n.text.includes(query)){
+      hits.push(n);
+      let p=n.parent; while(p){ anc.add(p.id); if(p.collapsed) p.collapsed=false; p=p.parent; }
+    }
+  });
+  relayout(); syncFold();
+  nodesList.forEach(n=>{
+    if(hits.includes(n)) n.el.classList.add('hit');
+    else if(!anc.has(n.id)) n.el.classList.add('dim');
+  });
+  if(hits.length){ hitIdx=0; qcnt.textContent='1/'+hits.length; centerOn(hits[0]); }
+  else qcnt.textContent='0';
+}
+function nextHit(){
+  if(!hits.length) return;
+  hitIdx = (hitIdx+1)%hits.length;
+  qcnt.textContent = (hitIdx+1)+'/'+hits.length;
+  centerOn(hits[hitIdx]);
+}
+qin.addEventListener('input', ()=>search(qin.value));
+qin.addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ e.preventDefault(); if(hits.length>1) nextHit(); }
+  if(e.key==='Escape'){ qin.value=''; search(''); qin.blur(); }
+});
+window.addEventListener('keydown', e=>{
+  if(e.key==='/' && document.activeElement!==qin){ e.preventDefault(); qin.focus(); qin.select(); }
+});
+
+/* ---------- persistence ---------- */
+let saveT=null, pending=null;
+function stateObj(){
+  const o={}, c=[], s=[];
+  nodesList.forEach(n=>{ if(n.ox||n.oy) o[n.id]=[n.ox,n.oy]; if(n.collapsed) c.push(n.id); if(n.sum) s.push(n.id); });
+  return {o,c,s,all:allSum};
+}
+function writeNow(){ if(!pending) return; try{ localStorage.setItem(KEY, JSON.stringify(pending)); }catch(e){} pending=null; }
+function save(){ pending = stateObj(); clearTimeout(saveT); saveT = setTimeout(writeNow, 150); }
+window.addEventListener('pagehide', ()=>{ clearTimeout(saveT); writeNow(); });
+function saveView(){ try{ localStorage.setItem(KEY+'-v', JSON.stringify(view)); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const st = JSON.parse(raw);
+      const cs = new Set(st.c||[]), ss = new Set(st.s||[]);
+      nodesList.forEach(n=>{
+        if(st.o && st.o[n.id]){ n.ox=st.o[n.id][0]; n.oy=st.o[n.id][1]; }
+        n.collapsed = cs.has(n.id);
+        setSum(n, ss.has(n.id));
+      });
+      allSum = !!st.all;
+      document.getElementById('btnSum').classList.toggle('on', allSum);
+    }
+    const rv = localStorage.getItem(KEY+'-v');
+    if(rv){ const v=JSON.parse(rv); view.x=v.x; view.y=v.y; view.s=v.s; }
+  }catch(e){}
+}
+
+/* ---------- toolbar ---------- */
+document.getElementById('btnOpen').onclick = ()=>{
+  nodesList.forEach(n=>n.collapsed=false); relayout(); syncFold(); fit(); save(); };
+document.getElementById('btnClose').onclick = ()=>{
+  nodesList.forEach(n=>n.collapsed = n.depth>=1); root.collapsed=false;
+  relayout(); syncFold(); fit(); save(); };
+document.getElementById('btnSum').onclick = function(){
+  allSum = !allSum; this.classList.toggle('on', allSum);
+  nodesList.forEach(n=>setSum(n, allSum)); save(); };
+document.getElementById('btnFit').onclick = fit;
+document.getElementById('btnReset').onclick = ()=>{
+  if(!confirm('Đặt lại toàn bộ vị trí đã kéo, trạng thái mở/đóng và tóm tắt?')) return;
+  try{ localStorage.removeItem(KEY); localStorage.removeItem(KEY+'-v'); }catch(e){}
+  location.reload();
+};
+document.getElementById('btnDoc').href = './Ma_Tran_Tu_Vung_Thach_Sanh (2).docx';
+
+/* ---------- thanh công cụ trên điện thoại (☰) ---------- */
+const bar = document.getElementById('bar');
+document.getElementById('btnMenu').onclick = ()=> bar.classList.toggle('open');
+document.getElementById('acts').addEventListener('click', e=>{
+  if(e.target.closest('.btn')) bar.classList.remove('open');
+});
+
+/* ---------- init ---------- */
+root = build(TREE, null, null, 0);
+root.collapsed = false;
+load();
+root.collapsed = false;                 // không bao giờ để trống màn hình
+relayout(); syncFold(); applyView();
+if(!localStorage.getItem(KEY+'-v')){
+  if(COARSE){
+    // điện thoại / máy tính bảng: mở sẵn ở cỡ chữ đọc được, căn giữa khối gốc
+    view.s = clamp((innerWidth - 16)/400, .5, 1.2);
+    view.x = innerWidth/2 - CX*view.s;
+    view.y = innerHeight/2 - CY*view.s;
+    applyView();
+  } else setTimeout(fit, 60);
+}
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ relayout(); syncFold(); });
+window.addEventListener('resize', ()=>{ applyView(); });
+})();
+</script>
+</body>
+</html>
